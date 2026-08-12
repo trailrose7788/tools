@@ -7,6 +7,7 @@ export interface TranscriptSegment {
   language: string;
   confidence: number | null;
   translation?: string | null;
+  translationStatus?: "pending" | "completed" | "failed";
 }
 
 export interface TranscriptionResponse {
@@ -92,6 +93,7 @@ function isTranscriptSegment(value: unknown): value is TranscriptSegment {
     typeof value.language === "string" &&
     (value.confidence === null || typeof value.confidence === "number")
     && (value.translation === undefined || value.translation === null || typeof value.translation === "string")
+    && (value.translationStatus === undefined || value.translationStatus === "pending" || value.translationStatus === "completed" || value.translationStatus === "failed")
   );
 }
 

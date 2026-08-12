@@ -30,6 +30,7 @@ class TranscriptSegmentResponse(BaseModel):
     language: str
     confidence: float | None
     translation: str | None = None
+    translation_status: str = Field(default="pending", alias="translationStatus")
 
 
 class TranscriptionResponse(BaseModel):
@@ -131,7 +132,22 @@ async def create_transcription(
                 segments=translated_segments,
             )
         except Exception:
-            pass
+            result = result.__class__(
+                session_id=result.session_id,
+                chunk_sequence=result.chunk_sequence,
+                segments=[
+                    segment.__class__(
+                        start_ms=segment.start_ms,
+                        end_ms=segment.end_ms,
+                        text=segment.text,
+                        language=segment.language,
+                        confidence=segment.confidence,
+                        translation=segment.translation,
+                        translation_status="failed",
+                    )
+                    for segment in result.segments
+                ],
+            )
     except Exception as exc:
         raise HTTPException(
             status_code=502,

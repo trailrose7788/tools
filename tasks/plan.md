@@ -61,6 +61,22 @@
 - [x] Add retry/backpressure regression tests without changing the API contract.
 - [x] Verify existing microphone, transcription, translation, and session behavior.
 
+## Phase 3: Translation reliability and subtitle states (complete)
+
+- [x] Add a backward-compatible translation status field.
+- [x] Distinguish completed, pending, and failed translation states in the UI.
+- [x] Preserve English subtitle availability when translation fails.
+- [x] Add API, client, and component regression tests.
+- [x] Verify full backend/frontend regression suite.
+
+## Phase 4: Persistent Mock AI study materials (in progress)
+
+- [ ] Add a study-material generation use case with explicit result status.
+- [ ] Persist summaries, Markdown notes, and knowledge points by classroom session.
+- [ ] Add retrieve/regenerate API behavior and tests.
+- [ ] Add desktop actions for generating and viewing persisted materials.
+- [ ] Verify full regression suite.
+
 ## Phase 3: Desktop capture vertical slice
 
 - Implement Tauri microphone permission and bounded audio chunking.

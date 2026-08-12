@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 
 @dataclass(frozen=True, slots=True)
@@ -11,6 +11,7 @@ class TranscriptSegment:
     language: str = "en"
     confidence: float | None = None
     translation: str | None = None
+    translation_status: Literal["pending", "completed", "failed"] = "pending"
 
 
 class Transcriber(Protocol):

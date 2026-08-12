@@ -12,6 +12,7 @@ def translate_segments(segments: list[TranscriptSegment], translator: Translator
                 language=segment.language,
                 confidence=segment.confidence,
                 translation=translator.translate(segment.text, segment.language, "zh"),
+                translation_status="completed",
             )
         )
     return translated

@@ -48,3 +48,5 @@
 - Verification passed: backend 20 tests and Ruff; frontend 18 tests, TypeScript, and Vite production build.
 - Phase 2 complete: added bounded retry support for transient transcription failures while preserving serial queue processing and permanent-failure reporting.
 - Verification passed: backend 20 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.
+- Phase 3 complete: added explicit pending/completed/failed translation status while keeping English subtitles available on provider failure.
+- Verification passed: backend 21 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.

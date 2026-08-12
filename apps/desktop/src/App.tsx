@@ -257,7 +257,11 @@ export function App() {
                   </time>
                   <div className="bilingual-copy">
                     <p>{segment.text}</p>
-                    <p className="translation-copy">{segment.translation || "Translating..."}</p>
+                    <p className={`translation-copy ${segment.translationStatus ?? "pending"}`}>
+                      {segment.translationStatus === "failed"
+                        ? "Translation unavailable"
+                        : segment.translation || "Translating..."}
+                    </p>
                   </div>
                 </li>
               ))}

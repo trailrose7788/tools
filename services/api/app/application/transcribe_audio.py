@@ -29,6 +29,7 @@ def transcribe_audio(command: TranscriptionCommand, transcriber: Transcriber) ->
             language=segment.language,
             confidence=segment.confidence,
             translation=segment.translation,
+            translation_status=segment.translation_status,
         )
         for segment in local_segments
         if segment.text.strip()

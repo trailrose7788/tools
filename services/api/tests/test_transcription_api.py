@@ -74,6 +74,7 @@ async def test_transcription_endpoint_returns_offset_timestamped_segments() -> N
                 "language": "en",
                 "confidence": None,
                 "translation": "课堂上的问候。",
+                "translationStatus": "completed",
             }
         ],
     }
@@ -86,6 +87,29 @@ async def test_transcription_endpoint_rejects_non_wav_payload() -> None:
     assert response.status_code == 415
     assert response.json()["error"]["code"] == "UNSUPPORTED_AUDIO"
     assert FakeTranscriber.calls == 0
+
+
+class FailingTranslator:
+    def translate(self, text, source_language, target_language):
+        raise RuntimeError("provider unavailable")
+
+
+async def test_transcription_endpoint_preserves_english_when_translation_fails() -> None:
+    app.dependency_overrides[get_transcriber] = lambda: FakeTranscriber()
+    app.dependency_overrides[get_translator] = lambda: FailingTranslator()
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/api/v1/transcriptions",
+                data={"sessionId": "session-1", "chunkSequence": "0", "chunkStartMs": "0"},
+                files={"audio": ("chunk.wav", wav_bytes(), "audio/wav")},
+            )
+        assert response.status_code == 200
+        assert response.json()["segments"][0]["text"] == "Hello from class."
+        assert response.json()["segments"][0]["translationStatus"] == "failed"
+    finally:
+        app.dependency_overrides.clear()
 
 
 async def test_transcription_endpoint_rejects_wav_without_audio_frames() -> None:
