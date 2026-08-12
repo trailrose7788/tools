@@ -2,6 +2,7 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
+from app.domain.documents import ParsedDocument
 from app.domain.knowledge import Course, KnowledgeChunk, KnowledgeDocument, KnowledgeRepository
 
 
@@ -98,6 +99,12 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
                     (chunk_id, document.course_id, document.title, content),
                 )
         return document
+
+    def add_parsed_document(self, document: KnowledgeDocument, parsed: ParsedDocument) -> KnowledgeDocument:
+        content = "\n\n".join(f"[{section.location}] {section.text}" for section in parsed.sections)
+        return self.add_document(
+            KnowledgeDocument(document.document_id, document.course_id, document.title, content)
+        )
 
     def search(self, course_id: str, query: str, limit: int = 5) -> list[KnowledgeChunk]:
         terms = [term for term in query.replace("?", " ").replace('"', " ").split() if term]

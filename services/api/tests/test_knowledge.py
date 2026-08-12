@@ -1,3 +1,4 @@
+from app.adapters.documents.mock_parser import MockDocumentParser
 from app.adapters.persistence.knowledge import SqliteKnowledgeRepository
 from app.domain.knowledge import Course, KnowledgeDocument
 
@@ -18,3 +19,15 @@ def test_knowledge_repository_chunks_and_searches_course_material(tmp_path) -> N
 
     assert results[0].chunk_id == "doc-1-0"
     assert "next hop" in results[0].content
+
+
+def test_mock_document_parser_returns_source_aware_text() -> None:
+    parsed = MockDocumentParser().parse(
+        filename="routing.pdf",
+        content_type="application/pdf",
+        payload=b"%PDF-1.7\nPAGE 1\nRouting chooses the next hop.",
+    )
+
+    assert parsed.source_type == "pdf"
+    assert parsed.sections[0].location == "page:1"
+    assert "next hop" in parsed.sections[0].text

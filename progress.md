@@ -52,3 +52,5 @@
 - Verification passed: backend 21 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.
 - Phase 4 complete: persisted Mock AI summaries, Markdown notes, and knowledge points by classroom session with retrieve/regenerate behavior.
 - Verification passed: backend 23 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
+- Phase 5 complete: added bounded PDF/PPT/PPTX upload validation, Mock Parser Adapter, content hashing, source-aware sections, and knowledge-base indexing without raw-file persistence.
+- Verification passed: backend 26 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.

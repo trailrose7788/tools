@@ -85,10 +85,15 @@
   - Verify: use-case, repository, API, and desktop tests.
   - Files: AI persistence adapter, study-material API, assistant workflow.
 
-- [ ] V5-T1: Add secure course document ingestion
+- [x] V5-T1: Add secure course document ingestion
   - Acceptance: bounded PDF/PPT/PPTX uploads are hashed, parsed through adapters, chunked, and searchable without exposing raw files.
   - Verify: parser, duplicate, invalid-file, and API tests.
   - Files: document domain, upload adapter, parser ports, knowledge persistence.
+
+- [ ] V6-T1: Add embedding and vector retrieval ports
+  - Acceptance: Mock embedding/vector adapters work offline and retrieval preserves course-scoped citations.
+  - Verify: embedder, vector store, hybrid retrieval, and RAG tests.
+  - Files: AI/vector ports, mock adapters, retrieval use case.
 
 - [ ] V3-T1: Add resilient translation status contract
   - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.

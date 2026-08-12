@@ -77,13 +77,21 @@
 - [x] Add desktop actions for generating and viewing persisted materials.
 - [x] Verify full regression suite.
 
-## Phase 5: Course document ingestion (in progress)
+## Phase 5: Course document ingestion (complete)
 
-- [ ] Add secure PDF/PPT/PPTX upload contracts and document metadata.
-- [ ] Add parser ports with deterministic Mock parser fixtures.
-- [ ] Persist parser status, content hash, page/slide metadata, and chunks.
-- [ ] Add upload, duplicate, invalid-file, and chunking tests.
-- [ ] Keep raw course files local and outside HTTP response payloads.
+- [x] Add secure PDF/PPT/PPTX upload contracts and document metadata.
+- [x] Add parser ports with deterministic Mock parser fixtures.
+- [x] Persist parser status, content hash, page/slide metadata, and chunks.
+- [x] Add upload, duplicate, invalid-file, and chunking tests.
+- [x] Keep raw course files local and outside HTTP response payloads.
+
+## Phase 6: Embedding and vector retrieval ports (in progress)
+
+- [ ] Define Embedder and VectorStore ports.
+- [ ] Add deterministic Mock Embedder and in-memory vector store.
+- [ ] Add embedding version/dimension metadata to indexed chunks.
+- [ ] Add hybrid retrieval contract with FTS fallback.
+- [ ] Verify RAG citations and course isolation.
 
 ## Phase 3: Desktop capture vertical slice
 
