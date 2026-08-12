@@ -1,0 +1,1 @@
+"""LectureAI API application package."""
