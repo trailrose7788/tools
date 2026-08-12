@@ -58,3 +58,5 @@
 - Verification passed: backend 29 tests and Ruff.
 - Phase 7 complete: connected course-scoped hybrid retrieval to Mock RAG answers, persisted Q&A messages and citations, and defined no-evidence behavior for unrelated questions.
 - Verification passed: backend 30 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
+- Phase 8 complete: added Markdown and PDF export ports/adapters and a validated classroom-record download endpoint that includes optional AI notes.
+- Verification passed: backend 33 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build. PDF visual rendering remains pending because reportlab and Poppler are unavailable in this environment.

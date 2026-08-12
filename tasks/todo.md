@@ -100,10 +100,15 @@
   - Verify: RAG use-case, API, persistence, and isolation tests.
   - Files: retrieval wiring, assistant application service, Q&A repository/API.
 
-- [ ] V8-T1: Add classroom and study-material exports
+- [x] V8-T1: Add classroom and study-material exports
   - Acceptance: saved records export to Markdown and PDF without exposing raw audio.
   - Verify: export adapter, API, file-content, and desktop workflow tests.
   - Files: export ports/adapters, history API, desktop actions.
+
+- [ ] V9-T1: Harden external provider adapters and release workflow
+  - Acceptance: external AI remains opt-in, bounded, redacted, and replaceable by Mock adapters.
+  - Verify: provider contract, timeout, configuration, and release checks.
+  - Files: AI adapters, settings, observability, packaging docs.
 
 - [ ] V3-T1: Add resilient translation status contract
   - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.

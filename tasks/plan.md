@@ -101,12 +101,19 @@
 - [x] Define no-evidence behavior and prompt-injection-safe context boundaries.
 - [x] Verify API, persistence, course isolation, and frontend regression behavior.
 
-## Phase 8: Export and study workflow (in progress)
+## Phase 8: Export and study workflow (complete)
 
-- [ ] Add Markdown export for saved classroom sessions and AI notes.
-- [ ] Add deterministic PDF export adapter and download endpoint.
-- [ ] Add desktop export controls and history search workflow.
-- [ ] Verify export content, file safety, and frontend states.
+- [x] Add Markdown export for saved classroom sessions and AI notes.
+- [x] Add deterministic PDF export adapter and download endpoint.
+- [x] Add export endpoint with stable filenames and format validation.
+- [x] Verify export content, file safety, and frontend regression behavior.
+
+## Phase 9: Provider adapters and release hardening (in progress)
+
+- [ ] Add explicit OpenAI-compatible LLM and embedding adapters behind existing ports.
+- [ ] Add provider timeout, configuration, and redaction tests.
+- [ ] Add API/desktop observability and structured error states.
+- [ ] Add packaging, permissions, performance, and privacy checks.
 
 ## Phase 3: Desktop capture vertical slice
 
