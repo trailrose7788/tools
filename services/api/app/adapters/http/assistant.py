@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.adapters.ai.mock_embeddings import MockEmbedder
-from app.adapters.ai.mock_service import MockAIService
+from app.adapters.ai.provider import build_ai_service
 from app.adapters.persistence.ai_notes import SqliteStudyMaterialRepository
 from app.adapters.persistence.knowledge import SqliteKnowledgeRepository
 from app.adapters.retrieval.hybrid import HybridRetriever
@@ -30,8 +30,8 @@ class AskRequest(BaseModel):
     sources: list[SourceRequest] = Field(default_factory=list, max_length=20)
 
 
-def get_ai_service() -> AIService:
-    return MockAIService()
+def get_ai_service(settings: Settings = Depends(get_settings)) -> AIService:
+    return build_ai_service(settings)
 
 
 def get_knowledge_repository(settings: Settings = Depends(get_settings)) -> SqliteKnowledgeRepository:

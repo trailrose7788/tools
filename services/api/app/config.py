@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-5.4-mini"
+    ai_provider: str = "mock"
     translation_timeout_seconds: float = 15.0
     cors_origins: str = "http://127.0.0.1:1420,http://localhost:1420,tauri://localhost,http://tauri.localhost"
 
