@@ -16,6 +16,39 @@ LectureAI is a local-first desktop assistant for international students attendin
 
 - Real microphone capture, Whisper inference, LLM calls, embedding generation, PDF/PPT ingestion, authentication, sync, and production packaging.
 
+## Version 0.1: Live English Transcription
+
+### Scope
+
+- The user can start and stop microphone recording from the desktop workspace.
+- The client captures mono PCM audio and emits an independently decodable WAV chunk every four seconds.
+- Chunks are uploaded serially to `POST /api/v1/transcriptions` with a session ID and sequence number.
+- Faster Whisper transcribes each chunk as English and returns finalized timestamped segments.
+- The client orders successful responses by sequence and appends source text in the live transcript pane.
+- Audio chunks are temporary and are not persisted after transcription.
+
+### Out of scope
+
+- Translation, summarization, note generation, RAG, accounts, synchronization, lecture history, and database persistence.
+
+## Version 0.2: Bilingual classroom records
+
+- Each finalized English transcript segment receives an optional Simplified Chinese translation through a configurable Translator port.
+- The existing transcription request remains compatible; the response adds optional `translation` fields.
+- The desktop workspace renders English and Chinese side by side as segments arrive.
+- After recording stops, the user can save the bilingual segment list and title to SQLite. Raw audio is never persisted.
+- LLM translation is best effort. Provider errors preserve the English transcript and leave the record save action available.
+- True token-level streaming. Version 0.1 provides near-real-time chunked transcription.
+
+### Acceptance criteria
+
+- Microphone permission denial produces an actionable UI error without leaving the app in a recording state.
+- Start/stop is idempotent and always releases media tracks and the audio context.
+- Empty, unsupported, or oversized uploads are rejected before Faster Whisper runs.
+- Transcription errors do not discard already completed transcript segments.
+- Default automated tests use fakes and require neither a microphone nor a downloaded model.
+- A manual smoke test can record English speech and display it after a chunk is processed.
+
 ## Tech Stack
 
 - Desktop shell: Tauri 2.x

@@ -9,13 +9,15 @@ class Settings(BaseSettings):
     api_version: str = "0.1.0"
     database_url: str = "sqlite:///./data/lectureai.db"
     chroma_path: str = "./data/chroma"
+    whisper_model: str = "tiny.en"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
+    audio_max_chunk_bytes: int = 2 * 1024 * 1024
     openai_api_key: str | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-5.4-mini"
-    cors_origins: str = (
-        "http://127.0.0.1:1420,http://localhost:1420,"
-        "tauri://localhost,http://tauri.localhost"
-    )
+    translation_timeout_seconds: float = 15.0
+    cors_origins: str = "http://127.0.0.1:1420,http://localhost:1420,tauri://localhost,http://tauri.localhost"
 
     model_config = SettingsConfigDict(
         env_file=".env",

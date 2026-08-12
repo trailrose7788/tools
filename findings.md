@@ -27,3 +27,24 @@
 - Rust stable 1.97.1 was installed with the minimal rustup profile; `cargo check --offline` passes.
 - The npm dependency audit reports zero vulnerabilities; lifecycle scripts are disabled by project policy.
 - Browser checks at desktop and 390 x 844 viewports show no overlap or clipping, a connected API state, and zero console errors after the backend is running.
+
+## Version 0.1 Decisions
+
+- Independent PCM WAV chunks are more robust than arbitrary MediaRecorder slices because each upload has a complete header and can be decoded/retried alone.
+- Version 0.1 uses serial chunk uploads to bound memory and CPU pressure while Faster Whisper runs locally.
+- `tiny.en` is the default CPU model for first-run latency; users can select a larger model through environment configuration.
+- Tauri macOS bundles require `NSMicrophoneUsageDescription` in `Info.plist`; the WebView then uses standard `getUserMedia`.
+
+## Version 0.2 Decisions
+
+- Keep `POST /transcriptions` request fields unchanged and add `translation` as an optional response field.
+- Translation is best-effort per audio chunk: an LLM failure preserves the English segment and exposes a recoverable UI message.
+- Classroom records are saved explicitly after recording stops; SQLite stores the structured segment JSON and does not retain raw audio.
+- The OpenAI-compatible adapter is selected by configuration, while the default no-key setup uses a deterministic development translator so the local app remains demonstrable and tests stay offline.
+
+## Version 0.3 Decisions
+
+- The normalized SQLite model separates courses, classroom sessions, transcript segments, knowledge documents, document chunks, generated notes, knowledge points, QA messages, and QA citations. This avoids storing an entire classroom as opaque JSON and supports future retrieval, updates, and citations.
+- AI behavior is behind an `AIService` port. Version 0.3 ships a deterministic Mock AI Service; no OpenAI dependency or network call is required.
+- RAG retrieval starts with SQLite FTS5 when available, with a parameterized keyword fallback. A future embedding adapter can replace retrieval without changing the QA contract.
+- User-provided course text is bounded and stored as plain text; rendered Markdown is generated from validated internal data and is not interpreted as HTML in the desktop client.

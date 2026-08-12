@@ -13,6 +13,33 @@
 - Confirm local-only versus opt-in cloud transcription behavior.
 - Confirm retention/deletion policy and production OpenAI-compatible endpoint.
 
+## Version 0.1: Live English Transcription (implementation complete)
+
+- [x] Define the audio upload/transcription contract and initial tests.
+- [x] Implement the Faster Whisper adapter behind a `Transcriber` port.
+- [x] Implement microphone PCM capture and independent WAV chunk encoding.
+- [x] Add a bounded serial upload queue and recording state machine.
+- [x] Render ordered transcript segments and recoverable error states.
+- [x] Verify API, frontend, native build, and automated microphone flow.
+- [ ] Run a real desktop microphone smoke test on the target OS.
+
+## Version 0.2: Bilingual classroom records (complete)
+
+- [x] Add an optional translation port and OpenAI-compatible adapter.
+- [x] Extend transcription responses with non-breaking Chinese translations.
+- [x] Persist completed classroom records in SQLite behind a repository port.
+- [x] Render live English and Chinese columns with translation failure recovery.
+- [x] Add an explicit save-record action and regression coverage.
+- [x] Verify backend, frontend, type checks, and production build.
+
+## Version 0.3: AI classroom assistant (complete)
+
+- [x] Define Mock AI Service contracts for notes, knowledge points, Markdown, and RAG answers.
+- [x] Normalize SQLite classroom, course, document, note, and Q&A schemas.
+- [x] Add course knowledge-base ingestion and citation-aware keyword retrieval.
+- [x] Add assistant APIs and desktop workflow without changing live transcription.
+- [x] Verify default offline tests, type checks, and production build.
+
 ## Phase 2: Contracts and persistence
 
 - Define shared session/transcript/event schemas.

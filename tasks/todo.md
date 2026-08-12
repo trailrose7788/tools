@@ -34,3 +34,33 @@
   - Acceptance: finalized segments and translations stream to the UI with retries.
   - Verify: provider fakes plus opt-in integration test.
   - Files: AI ports/adapters, event transport, transcript UI.
+
+- [x] V0.1-T1: Add audio transcription API contract
+  - Acceptance: valid WAV upload returns ordered timestamped English segments; invalid uploads are rejected.
+  - Verify: backend unit and API tests with a fake transcriber.
+  - Files: backend domain/application/http modules and tests.
+
+- [x] V0.1-T2: Add local Faster Whisper adapter
+  - Acceptance: model loads lazily and transcribes a temporary WAV file without retaining audio.
+  - Verify: adapter unit tests with a fake model plus opt-in real-model smoke test.
+  - Files: backend transcription adapter and configuration.
+
+- [x] V0.1-T3: Add microphone capture and WAV chunks
+  - Acceptance: start/stop controls tracks and produces valid mono PCM WAV chunks every four seconds.
+  - Verify: frontend unit tests using fake media/audio primitives.
+  - Files: frontend audio modules and worklet.
+
+- [x] V0.1-T4: Add live transcript workflow
+  - Acceptance: chunks upload serially, completed text renders in sequence, and recoverable errors remain visible.
+  - Verify: frontend component tests and manual desktop microphone smoke test.
+  - Files: frontend API client, hook/state, and workspace UI.
+
+- [x] V0.2-T1: Add best-effort LLM translation and bilingual subtitle contract
+  - Acceptance: transcription responses optionally include Chinese translations; translation failure preserves English.
+  - Verify: backend translation and API tests, frontend response validation.
+  - Files: translation port/adapter, transcription contract, bilingual UI.
+
+- [x] V0.2-T2: Save classroom records
+  - Acceptance: completed bilingual segments can be explicitly saved to SQLite without raw audio.
+  - Verify: repository/API tests and frontend save-flow test.
+  - Files: records domain, SQLite adapter, save API, workspace action.

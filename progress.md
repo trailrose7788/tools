@@ -18,3 +18,29 @@
 - Reviewed the final staged diff and credential patterns; no issues found.
 - Created the initial Conventional Commit: `eced939 chore: initialize LectureAI foundation`.
 - Phase 1 foundation is complete. Product decisions listed in `SPEC.md` gate Phase 2 behavior.
+
+## Version 0.1 - 2026-08-12
+
+- Started `feature/v0.1-live-transcription` for the microphone-to-Faster-Whisper vertical slice.
+- Scoped the release to English source transcription with four-second WAV chunks and no persistence, translation, or summary features.
+- Added the transcription domain port, timestamp-offset use case, multipart API contract, and fake-provider tests.
+- Test collection identified the required `python-multipart` runtime dependency; added it explicitly.
+- Added lazy Faster Whisper configuration (`tiny.en`/CPU/int8 by default) and provider-isolation tests.
+- Completed the Version 0.1 live transcription slice: mono AudioWorklet capture, independent PCM WAV chunks, bounded serial uploads, ordered transcript rendering, permission/error recovery, and temporary server-side audio handling.
+- Added regression coverage for queue draining during an in-flight request and partial-tail WAV flushing.
+- Verification passed: backend 9 tests, frontend 17 tests, Ruff, TypeScript, and Vite production build.
+- Real-device microphone smoke testing remains pending; the automated capture environment covers permission denial, cleanup, WAV chunking, queueing, and transcript recovery.
+
+## Version 0.2 - 2026-08-12
+
+- Started the bilingual subtitles and classroom-record persistence slice on the existing Version 0.1 working tree.
+- Chose additive transcription response fields, best-effort translation, explicit record saving, and SQLite JSON persistence without raw audio retention.
+- Added the Version 0.2 translation port/adapter, bilingual live subtitle rendering, SQLite classroom-record API, and explicit save action.
+- Verification passed: backend 12 tests and Ruff; frontend 18 tests, TypeScript, and Vite production build.
+- Local dev servers could not bind ports 1420/8000 in the managed sandbox (`EPERM`); no application error was observed.
+
+## Version 0.3 - 2026-08-12
+
+- Started the AI classroom assistant slice with a normalized SQLite design and Mock AI Service boundary.
+- Added Mock AI Service APIs for summaries, knowledge points, Markdown notes, course indexing, and citation-aware RAG answers.
+- Added normalized classroom/session/transcript, course/document/chunk, AI note, knowledge point, QA message, and citation tables while retaining the Version 0.2 JSON record compatibility table.
