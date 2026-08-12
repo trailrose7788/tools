@@ -1,6 +1,8 @@
-# Cross-Boundary Contracts
+# 跨边界接口契约
 
-HTTP and event payloads are versioned under `/api/v1`. The first committed contract is the health response:
+系统默认语言为简体中文。HTTP 和事件载荷统一使用 `/api/v1` 版本管理。前后端代码字段名保持既有英文协议，不随界面语言变化。
+
+当前已提交的第一个接口契约是健康检查响应：
 
 ```json
 {
@@ -10,4 +12,4 @@ HTTP and event payloads are versioned under `/api/v1`. The first committed contr
 }
 ```
 
-Future transcript events will use stable `sessionId`, `segmentId`, `sequence`, and timestamp fields so clients can safely retry and reorder at-least-once deliveries.
+后续字幕事件将使用稳定的 `sessionId`、`segmentId`、`sequence` 和时间戳字段，使客户端能够安全重试并重新排列至少一次投递的事件。

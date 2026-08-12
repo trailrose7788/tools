@@ -1,33 +1,33 @@
-# LectureAI Release Checklist
+# LectureAI 发布检查清单
 
-## Runtime
+## 运行环境
 
-- Run `make check` on the target machine.
-- Run `npm run tauri build` from `apps/desktop` after installing the platform toolchain.
-- Confirm the API binds only to `127.0.0.1` for the desktop distribution.
-- Confirm the SQLite database directory is writable and excluded from backups if recordings are sensitive.
+- 在目标机器运行 `make check`。
+- 安装平台工具链后，在 `apps/desktop` 运行 `npm run tauri build`。
+- 确认桌面版 API 只绑定到 `127.0.0.1`。
+- 确认 SQLite 数据目录可写，并根据隐私要求决定是否排除备份。
 
-## Permissions and privacy
+## 权限和隐私
 
-- Confirm macOS microphone consent text describes local lecture transcription.
-- Keep microphone capture stopped until the user presses Start recording.
-- Do not persist raw audio; inspect the database and temporary directory after a recording.
-- Keep `LECTUREAI_AI_PROVIDER=mock` and `LECTUREAI_EMBEDDING_PROVIDER=mock` unless cloud processing is explicitly enabled.
-- Never commit `.env`, API keys, classroom recordings, or generated databases.
-- When cloud AI is enabled, document provider retention and obtain user consent before recording.
+- 确认 macOS 麦克风授权文案说明只用于本地课堂识别。
+- 用户点击“开始录音”前不得启动麦克风。
+- 不保存原始音频；录音结束后检查数据库和临时目录。
+- 除非用户明确启用云端处理，否则保持 Mock Provider。
+- 不提交 `.env`、API Key、课堂录音或生成的数据库。
+- 启用云端 AI 前说明 Provider 数据保留策略并取得用户同意。
 
-## Provider and performance
+## Provider 和性能
 
-- Set explicit provider timeouts and verify failures retain English subtitles.
-- Measure Faster Whisper CPU/GPU load with the selected model on the target OS.
-- Check bounded transcription queue behavior under slow API responses.
-- Check document upload limits and SQLite database growth after a long course.
-- Verify request logs contain request IDs but no audio, transcript, question, token, or API key.
+- 设置明确的 Provider 超时，并确认失败时仍保留英文字幕。
+- 在目标系统测量 Faster Whisper 的 CPU/GPU 占用。
+- 检查慢响应下的音频队列、重试和背压行为。
+- 检查长课程下的文件上传限制和 SQLite 增长。
+- 确认请求日志含 request ID，但不含音频、字幕正文、问题、Token 或 API Key。
 
-## Manual acceptance
+## 手动验收
 
-- Record a real microphone session and confirm partial-tail flushing.
-- Confirm bilingual subtitles update while recording.
-- Save a record, reload history, and export both Markdown and PDF.
-- Index a course document and verify RAG citations never cross course boundaries.
-- Test microphone denial, API offline, provider timeout, and invalid document states.
+- 使用真实麦克风录音，确认最后一段音频会被处理。
+- 确认录音过程中字幕持续更新。
+- 保存记录，加载课堂历史，并导出 Markdown 和 PDF。
+- 添加课程资料，确认 RAG 引用不会跨课程混淆。
+- 测试麦克风拒绝、API 离线、Provider 超时和无效文件状态。

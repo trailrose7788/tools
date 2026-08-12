@@ -1,50 +1,50 @@
-# LectureAI Findings
+# LectureAI 调研与发现
 
-## Initial Decisions
+## 初始决策
 
-- The requested stack is compatible with a local-first modular monolith. Tauri owns native capabilities; FastAPI owns application orchestration.
-- Clean Architecture is appropriate because Whisper, OpenAI, ChromaDB, and SQLite are replaceable infrastructure concerns.
-- SQLite remains the system of record. ChromaDB can be deleted and rebuilt from document chunks and metadata.
-- Phase 1 should prove the process boundaries and contracts, not hide unfinished AI behavior behind fake end-to-end features.
+- 需求中的技术栈适合本地优先的模块化单体。Tauri 管理原生能力，FastAPI 管理应用流程。
+- Clean Architecture 适合本项目，因为 Whisper、OpenAI、向量数据库和 SQLite 都属于可替换的基础设施。
+- SQLite 是系统事实来源。向量索引可以从课程 Chunk 和元数据删除后重新构建。
+- 第一阶段先证明进程边界和接口契约，不用 Fake 端到端功能掩盖未完成的 AI 行为。
 
-## Constraints to Resolve
+## 待解决约束
 
-- Target OS and distribution method are not yet specified.
-- The exact provider/model endpoint for OpenAI-compatible calls is not yet specified.
-- Audio retention, cloud processing consent, and user deletion requirements need product decisions.
+- 目标操作系统和分发方式仍需确定。
+- OpenAI-compatible Provider 的具体 Endpoint 和模型仍需确定。
+- 音频保留、云端处理同意和用户删除要求需要产品决策。
 
-## Local Toolchain
+## 本地工具链
 
-- Node.js 24 and npm 11 are installed.
-- `uv` 0.11 is installed and has a managed Python 3.12 interpreter available.
-- The system `python3` points to Python 3.9, so project commands must use `uv run`.
-- Rust was not installed at project start; a minimal stable toolchain was added during Phase 1 verification.
-- Context7 returned no Tauri result in the first lookup attempt, so configuration must be verified through a second lookup or official scaffold output before native release work.
+- 已安装 Node.js 24 和 npm 11。
+- 已安装 uv 0.11，并提供受管理的 Python 3.12 环境。
+- 系统 `python3` 指向 Python 3.9，因此项目命令使用 `uv run`。
+- 项目开始时未安装 Rust，Phase 1 验证期间已安装最小 stable 工具链。
+- Tauri 原生发布前需要继续通过官方脚手架和官方文档核对配置。
 
-## Verification Findings
+## 验证发现
 
-- The current Tauri 2 documentation confirms the `src-tauri` Cargo project and Vite `devUrl`/`frontendDist` structure used here.
-- Rust stable 1.97.1 was installed with the minimal rustup profile; `cargo check --offline` passes.
-- The npm dependency audit reports zero vulnerabilities; lifecycle scripts are disabled by project policy.
-- Browser checks at desktop and 390 x 844 viewports show no overlap or clipping, a connected API state, and zero console errors after the backend is running.
+- Tauri 2 使用 `src-tauri` Cargo 项目，以及 Vite 的 `devUrl`/`frontendDist` 配置。
+- Rust stable 已安装，`cargo check --offline` 通过。
+- npm 依赖审计无漏洞，项目策略禁用生命周期脚本。
+- 桌面和 390 x 844 移动视口检查未发现重叠或裁切；后端启动后无控制台错误。
 
-## Version 0.1 Decisions
+## Version 0.1 决策
 
-- Independent PCM WAV chunks are more robust than arbitrary MediaRecorder slices because each upload has a complete header and can be decoded/retried alone.
-- Version 0.1 uses serial chunk uploads to bound memory and CPU pressure while Faster Whisper runs locally.
-- `tiny.en` is the default CPU model for first-run latency; users can select a larger model through environment configuration.
-- Tauri macOS bundles require `NSMicrophoneUsageDescription` in `Info.plist`; the WebView then uses standard `getUserMedia`.
+- 独立 PCM WAV 音频块比任意 MediaRecorder 切片更可靠，因为每次上传都有完整头部，可以独立解码和重试。
+- Version 0.1 使用串行上传，限制本地内存和 Faster Whisper 的 CPU 压力。
+- `tiny.en` 是默认 CPU 模型，以降低首次处理延迟；用户可以通过环境配置选择更大的模型。
+- Tauri macOS 包需要在 `Info.plist` 中配置 `NSMicrophoneUsageDescription`。
 
-## Version 0.2 Decisions
+## Version 0.2 决策
 
-- Keep `POST /transcriptions` request fields unchanged and add `translation` as an optional response field.
-- Translation is best-effort per audio chunk: an LLM failure preserves the English segment and exposes a recoverable UI message.
-- Classroom records are saved explicitly after recording stops; SQLite stores the structured segment JSON and does not retain raw audio.
-- The OpenAI-compatible adapter is selected by configuration, while the default no-key setup uses a deterministic development translator so the local app remains demonstrable and tests stay offline.
+- 保持 `POST /transcriptions` 请求字段不变，只增加可选的 `translation` 响应字段。
+- 翻译按音频块尽力处理；LLM 失败时保留英文片段并显示可恢复提示。
+- 课堂记录在录音停止后由用户明确保存，SQLite 保存结构化片段，不保存原始音频。
+- OpenAI-compatible 翻译由配置选择；没有 API Key 时使用确定性的本地开发翻译，保证演示和测试离线可用。
 
-## Version 0.3 Decisions
+## Version 0.3 决策
 
-- The normalized SQLite model separates courses, classroom sessions, transcript segments, knowledge documents, document chunks, generated notes, knowledge points, QA messages, and QA citations. This avoids storing an entire classroom as opaque JSON and supports future retrieval, updates, and citations.
-- AI behavior is behind an `AIService` port. Version 0.3 ships a deterministic Mock AI Service; no OpenAI dependency or network call is required.
-- RAG retrieval starts with SQLite FTS5 when available, with a parameterized keyword fallback. A future embedding adapter can replace retrieval without changing the QA contract.
-- User-provided course text is bounded and stored as plain text; rendered Markdown is generated from validated internal data and is not interpreted as HTML in the desktop client.
+- SQLite 将课程、课堂、字幕、课程文档、文档 Chunk、学习笔记、知识点、问答消息和问答引用分开保存，避免把整节课存成不可查询的 JSON。
+- AI 行为通过 `AIService` 端口隔离。Version 0.3 提供确定性的 Mock AI Service，不需要 OpenAI 或网络调用。
+- RAG 使用 SQLite FTS 和向量检索混合策略，并保留参数化关键词回退路径。
+- 用户课程文本有大小限制，以纯文本存储；桌面端不会把 Markdown 解释为 HTML。

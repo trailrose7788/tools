@@ -1,31 +1,35 @@
 # LectureAI
 
-LectureAI is a local-first Tauri desktop app for live English lecture capture, English-to-Chinese translation, AI study notes, and course-material Q&A.
+LectureAI 是一款本地优先的 Tauri 桌面应用，面向需要听懂英文课程的学生，提供实时录音、英文语音识别、中英文字幕、AI 学习笔记、课程知识库和课程问答功能。
 
-## Phase 1
+## 默认语言
 
-This repository currently contains the architecture, contracts, and runnable application shells. Live audio, Whisper, LLM, export, and RAG adapters are intentionally deferred to later vertical slices.
+系统界面、错误提示、README 和项目文档默认使用简体中文。课堂英文原文、课程资料原文以及 API 字段名保持原样，不做界面语言翻译。
 
-## Repository Layout
+## 当前状态
+
+项目已完成实时语音识别、中英文翻译、课堂记录、AI 学习笔记、课程知识库、RAG 问答、导出和中文桌面界面。默认使用本地 Faster Whisper 与 Mock AI Service，不需要外部 AI 密钥即可运行测试。
+
+## 项目结构
 
 ```text
-apps/desktop/       Tauri + React + TypeScript + Tailwind client
-services/api/       FastAPI service with Clean Architecture boundaries
-packages/contracts/ Cross-boundary JSON schema and protocol notes
-docs/               Architecture and ADRs
-tasks/              Delivery plan and task checklist
+apps/desktop/       Tauri + React + TypeScript + Tailwind 桌面端
+services/api/       遵循 Clean Architecture 的 FastAPI 后端
+packages/contracts/ 前后端接口和协议说明
+docs/               架构文档和 ADR
+tasks/              开发路线和任务清单
 ```
 
-## Prerequisites
+## 环境要求
 
 - Node.js 20+
 - Python 3.11+
 - `uv` 0.4+
 - Rust stable and Tauri system dependencies for native builds
 
-`uv` selects an isolated Python interpreter from the project constraint, so the system Python is not modified.
+`uv` 会根据项目约束使用隔离的 Python 环境，不会修改系统 Python。
 
-## Quick Start
+## 快速开始
 
 ```bash
 cp services/api/.env.example services/api/.env
@@ -33,9 +37,11 @@ make install
 make dev
 ```
 
-The API listens on `http://127.0.0.1:8000` and the Vite desktop frontend on `http://127.0.0.1:1420`.
+后端地址为 `http://127.0.0.1:8000`，Vite 桌面前端地址为 `http://127.0.0.1:1420`。
 
-## Verification
+打开浏览器访问 `http://127.0.0.1:1420` 即可使用中文界面。
+
+## 验证命令
 
 ```bash
 make test-backend
@@ -43,14 +49,14 @@ make test-frontend
 make check
 ```
 
-No external AI credentials or network calls are required by the default test suite.
+默认测试不需要外部 AI 密钥，也不会调用外部 AI 服务。
 
-## Engineering Rules
+## 工程规则
 
-- Keep domain code independent of FastAPI, Tauri, databases, and AI providers.
-- Add or update a contract before changing a cross-boundary behavior.
-- Use deterministic fakes for tests; provider integration tests are opt-in.
-- Never commit `.env` files, API keys, recordings, or generated databases.
-- Use conventional commit messages, for example `feat(api): add lecture session contract`.
+- 保持领域代码独立于 FastAPI、Tauri、数据库和 AI Provider。
+- 修改跨边界行为前，先新增或更新接口契约。
+- 测试使用确定性的 Fake；Provider 集成测试必须显式开启。
+- 不要提交 `.env` 文件、API Key、录音文件或生成的数据库。
+- 使用 Conventional Commit，例如 `feat(api): add lecture session contract`。
 
-See [SPEC.md](SPEC.md), [docs/architecture.md](docs/architecture.md), and [tasks/plan.md](tasks/plan.md) for the current design.
+当前设计请参阅 [SPEC.md](SPEC.md)、[docs/architecture.md](docs/architecture.md) 和 [tasks/plan.md](tasks/plan.md)。

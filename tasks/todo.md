@@ -1,24 +1,24 @@
-# LectureAI Tasks
+# LectureAI 任务清单
 
-- [x] T1: Initialize Git repository and baseline project layout
-  - Acceptance: `main` repository exists with specification and architecture documents.
-  - Verify: `git status`.
-  - Files: root configuration and documentation.
+- [x] T1：初始化 Git 仓库和基础项目结构
+  - 验收：`main` 仓库包含产品规范和架构文档。
+  - 验证：`git status`。
+  - 文件：根目录配置和文档。
 
-- [x] T2: Add FastAPI health/readiness skeleton
-  - Acceptance: `GET /api/v1/health` returns a typed response without external services.
-  - Verify: `make test-backend`.
-  - Files: `services/api/app`, `services/api/tests`.
+- [x] T2：增加 FastAPI 健康检查骨架
+  - 验收：`GET /api/v1/health` 无需外部服务即可返回类型化响应。
+  - 验证：`make test-backend`。
+  - 文件：`services/api/app`、`services/api/tests`。
 
-- [x] T3: Add React desktop shell and typed API client
-  - Acceptance: frontend renders an operational dashboard shell and has a typed health client.
-  - Verify: `make test-frontend` and frontend build.
-  - Files: `apps/desktop/src`, frontend manifests.
+- [x] T3：增加 React 桌面壳和类型化 API 客户端
+  - 验收：前端展示可操作工作台，并包含类型化健康检查客户端。
+  - 验证：`make test-frontend` 和前端构建。
+  - 文件：`apps/desktop/src`、前端清单文件。
 
-- [ ] T4: Review Phase 1 open questions and approve contracts
-  - Acceptance: product decisions recorded in an ADR or updated spec.
-  - Verify: architecture review.
-  - Files: `SPEC.md`, `docs/adr`.
+- [ ] T4：评审 Phase 1 待决问题并批准契约
+  - 验收：产品决策记录在 ADR 或更新后的规范中。
+  - 验证：架构评审。
+  - 文件：`SPEC.md`、`docs/adr`。
 
 - [ ] T5: Implement lecture session domain and SQLite repository
   - Acceptance: create/list/end session use cases pass unit and API tests.
@@ -109,8 +109,3 @@
   - Acceptance: external AI remains opt-in, bounded, redacted, and replaceable by Mock adapters.
   - Verify: provider contract, timeout, configuration, and release checks.
   - Files: AI adapters, settings, observability, packaging docs.
-
-- [ ] V3-T1: Add resilient translation status contract
-  - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.
-  - Verify: API/client/component tests and full regression suite.
-  - Files: transcription response contract, translation adapter response, bilingual subtitle UI.

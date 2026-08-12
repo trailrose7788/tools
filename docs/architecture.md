@@ -1,91 +1,79 @@
-# LectureAI Architecture
+# LectureAI 架构说明
 
-## Architectural Style
+## 默认语言
 
-LectureAI uses a local-first modular monolith with Clean Architecture and hexagonal ports/adapters. The desktop UI and API service are separate deployable processes in development, but the system remains simple to package as one desktop application later.
+系统界面和项目文档默认使用简体中文。英文课堂内容、课程资料原文、代码标识和跨边界 API 字段保持原样。
 
-Dependencies point inward:
+## 架构风格
+
+LectureAI 采用本地优先的模块化单体架构，并结合 Clean Architecture 与六边形架构的端口/适配器模式。开发环境中桌面 UI 与 API 服务是两个进程，后续仍可以打包为一个桌面应用。
+
+依赖方向始终指向内部：
 
 ```text
-Tauri/React UI  --->  HTTP contract  --->  FastAPI adapters
+Tauri/React UI  --->  HTTP 契约  --->  FastAPI 适配器
                                              |
                                              v
-                                      Application use cases
+                                      应用用例
                                              |
                                              v
-                                      Domain entities/ports
+                                      领域实体/端口
                                              ^
                                              |
-                    SQLite / Whisper / OpenAI / ChromaDB adapters
+                    SQLite / Whisper / OpenAI / 向量适配器
 ```
 
-The domain does not import React, FastAPI, SQLAlchemy, Whisper, OpenAI, or ChromaDB. Provider-specific behavior is isolated behind ports so local fakes can be used in tests and providers can be changed without rewriting use cases.
+领域层不导入 React、FastAPI、SQLite、Whisper、OpenAI 或具体向量数据库。所有 Provider 行为都隔离在端口后面，测试可以使用本地 Mock，未来也可以替换 Provider。
 
-## Bounded Contexts
+## 业务边界
 
-1. **Lecture capture**: microphone lifecycle, audio chunks, recording state, and permission errors.
-2. **Transcript**: timestamped source segments, normalization, and stable segment identity.
-3. **Language assistance**: translation, terminology, summaries, and exam-focus extraction.
-4. **Knowledge base**: course documents, chunking, embeddings, vector search, and grounded answers.
-5. **Study records**: courses, lecture sessions, notes, exports, and retention/deletion.
+1. **课堂采集**：麦克风生命周期、音频块、录音状态和权限错误。
+2. **字幕识别**：带时间戳的英文片段、标准化和稳定的片段 ID。
+3. **语言辅助**：翻译、术语、总结和重点提取。
+4. **课程知识库**：课程资料、分块、Embedding、向量搜索和引用型问答。
+5. **学习记录**：课程、课堂 Session、笔记、导出和保存策略。
 
-The contexts communicate through IDs and explicit DTOs rather than sharing persistence models.
+各边界通过 ID 和明确 DTO 通信，不直接共享数据库模型。
 
-## Runtime Components
+## 运行组件
 
-- **Desktop shell**: owns microphone permission, local filesystem dialogs, application lifecycle, and secure communication with the React view.
-- **React client**: renders recording controls, transcript/translation panes, study notes, and knowledge-base chat. It never calls provider SDKs directly.
-- **FastAPI service**: validates HTTP requests, invokes use cases, and streams progress events.
-- **SQLite adapter**: stores courses, lecture sessions, transcript segments, translations, summaries, and export metadata.
-- **Audio pipeline**: receives short PCM/WAV chunks, assigns sequence numbers, and applies backpressure. It must not block the UI thread.
-- **Transcription adapter**: Faster Whisper by default; returns immutable segments with `start_ms`, `end_ms`, language, and confidence.
-- **LLM adapters**: translation, summarization, and Q&A use separate ports. Streaming responses are represented as events.
-- **Embedding/vector adapters**: deterministic chunk IDs and ChromaDB collection per course. Source document and chunk metadata remain in SQLite.
+- **桌面壳**：负责麦克风权限、本地文件对话框、应用生命周期和安全通信。
+- **React 客户端**：展示录音控制、双语字幕、学习笔记和课程问答，不直接调用 Provider SDK。
+- **FastAPI 服务**：验证 HTTP 请求、调用用例并提供进度响应。
+- **SQLite 适配器**：保存课程、课堂、字幕、翻译、总结和导出相关数据。
+- **音频管线**：接收短 PCM/WAV 音频块，分配序号并应用背压，不阻塞 UI 线程。
+- **识别适配器**：默认使用 Faster Whisper，返回时间、语言和置信度。
+- **LLM 适配器**：翻译、总结和问答使用独立端口。默认 Mock，真实 Provider 需要显式配置。
+- **Embedding/向量适配器**：支持确定性 Mock 和 OpenAI-compatible Embedding。SQLite 保存来源元数据，向量索引可重建。
 
-## Event Flow: Live Lecture
+## 实时课堂流程
 
-1. User starts a lecture session in the desktop UI.
-2. Tauri requests microphone permission and opens a capture stream.
-3. The client sends bounded audio chunks to the API or local worker, each with session ID and sequence number.
-4. Transcription emits timestamped English segments.
-5. Translation consumes finalized segments and emits Chinese counterparts while preserving source IDs.
-6. The UI updates incrementally; SQLite persists finalized segments and translations.
-7. The summarization use case consumes a finalized transcript snapshot when requested or when the lecture ends.
+1. 用户在桌面端开始课堂录音。
+2. 桌面端请求麦克风权限并开始采集。
+3. 客户端按固定大小发送带 Session ID 和序号的音频块。
+4. Whisper 返回带时间戳的英文片段。
+5. 翻译适配器生成中文对应文本。
+6. UI 增量更新；用户可保存最终字幕。
+7. AI 总结在用户请求时读取最终字幕快照。
 
-The pipeline is at-least-once. Segment IDs and chunk sequence numbers make retries idempotent. Partial transcripts are ephemeral until finalized.
+管线采用至少一次投递。片段 ID 和序号保证重试和重新排序不会破坏结果。未完成片段只存在于内存中。
 
-## Data Model (Phase 1 Contract)
+## 数据原则
 
-- `Course`: `id`, `name`, `code`, `createdAt`, `archivedAt`.
-- `LectureSession`: `id`, `courseId`, `title`, `status`, `startedAt`, `endedAt`.
-- `TranscriptSegment`: `id`, `sessionId`, `sequence`, `startMs`, `endMs`, `sourceText`, `language`, `isFinal`.
-- `Translation`: `segmentId`, `targetLanguage`, `text`, `provider`, `createdAt`.
-- `StudyNote`: `sessionId`, `summaryMarkdown`, `keyPoints`, `terminology`, `examFocus`, `updatedAt`.
-- `SourceDocument`: `id`, `courseId`, `filename`, `mimeType`, `checksum`, `ingestionStatus`.
-- `DocumentChunk`: `id`, `documentId`, `chunkIndex`, `text`, `page`, `embeddingRef`.
+SQLite 是元数据和学习记录的事实来源。向量索引是可重建缓存，不能成为课程文本或归属信息的唯一副本。
 
-SQLite is the source of truth for metadata. ChromaDB is a rebuildable index and must never be the only copy of document text or ownership metadata.
+## API 原则
 
-## API Principles
+- API 前缀：`/api/v1`。
+- JSON 字段使用 `camelCase`，Python 内部使用 `snake_case`。
+- 错误统一使用 `{ "error": { "code", "message", "details" } }`。
+- 长任务通过 Job ID 或进度事件表达，不长期占用普通 HTTP 请求。
 
-- Base path: `/api/v1`.
-- JSON fields use `camelCase`; Python internals use `snake_case`.
-- Every error uses `{ "error": { "code", "message", "details" } }`.
-- List endpoints are paginated from their first version.
-- Long-running work exposes job IDs and progress events rather than holding an HTTP request open indefinitely.
-- Server-sent events or WebSockets are reserved for live transcript/progress streams; command endpoints remain ordinary REST.
+## 安全和隐私
 
-## Security and Privacy
-
-- Audio stays local by default. Cloud AI is an explicit configuration and UI choice.
-- API keys are read from environment variables and never sent to the frontend or stored in SQLite.
-- File uploads are validated by MIME type, extension, size, and content parser before indexing.
-- Prompt-injection content in uploaded documents is treated as untrusted data; Q&A answers must cite source chunks and distinguish evidence from inference.
-- Recordings and transcripts expose explicit delete/export controls.
-
-## ADR Candidates
-
-- ADR-001: local-first desktop and modular-monolith deployment.
-- ADR-002: event-driven live transcript pipeline with idempotent segment processing.
-- ADR-003: SQLite source of truth plus rebuildable ChromaDB index.
-- ADR-004: provider ports for local Whisper and cloud LLM fallback.
+- 默认本地处理音频和数据。
+- 云端 AI 必须通过配置显式启用。
+- API Key 只从环境变量读取，不发送到前端，也不写入 SQLite。
+- 上传文件必须校验 MIME、扩展名、大小和解析结果。
+- 课程资料被视为不可信内容，问答必须返回来源并区分证据与推断。
+- 录音不持久化，课堂记录提供明确的保存和导出流程。

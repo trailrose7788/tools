@@ -1,19 +1,19 @@
-# ADR-005: Classroom Export Adapters
+# ADR-005：课堂记录导出适配器
 
-## Status
+## 状态
 
-Accepted
+已接受
 
-## Context
+## 背景
 
-Saved classroom records and AI notes need portable study artifacts without coupling the HTTP layer to a document-generation library.
+课堂记录和 AI 笔记需要导出为便于复习的文件，同时 HTTP 层不能绑定某个文档生成库。
 
-## Decision
+## 决策
 
-Export is represented by `ExportDocument` and separate Markdown/PDF adapter protocols. The HTTP endpoint accepts only `markdown` or `pdf`, returns stable attachment names, and never includes raw audio. Markdown is the canonical readable representation. The current PDF adapter is deterministic and dependency-free for the local development path; a typography/font-capable implementation can replace it without changing the endpoint contract.
+使用 `ExportDocument` 和独立的 Markdown/PDF 导出端口。HTTP 接口只接受 `markdown` 或 `pdf`，返回稳定的附件文件名，且不包含原始音频。Markdown 是标准可读格式，PDF 适配器可以独立替换。
 
-## Consequences
+## 影响
 
-- Existing saved bilingual records can be exported without changing persistence schemas.
-- Optional persisted AI notes are included when available.
-- PDF visual QA requires a local PDF renderer and suitable font dependencies before release packaging.
+- 已保存的双语课堂记录无需改变数据库结构即可导出。
+- 如果存在已保存的 AI 笔记，导出时一并包含。
+- 发布前仍需在目标系统完成 PDF 字体和视觉渲染检查。

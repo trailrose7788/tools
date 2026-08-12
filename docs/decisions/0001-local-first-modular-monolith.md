@@ -1,45 +1,20 @@
-# ADR-001: Use a Local-First Modular Monolith
+# ADR-001：本地优先的模块化单体架构
 
-## Status
+## 状态
 
-Accepted
+已接受
 
-## Date
+## 背景
 
-2026-08-12
+LectureAI 需要处理敏感的课堂音频、低延迟语音识别、个人学习记录以及多个可替换的 AI Provider。MVP 面向单用户桌面场景，但音频、AI、持久化和检索需要清晰边界与独立测试。
 
-## Context
+## 决策
 
-LectureAI captures sensitive classroom audio, performs latency-sensitive transcription, stores personal study records, and integrates several replaceable AI providers. The MVP is a single-user desktop product, but its audio, AI, persistence, and retrieval concerns need clear ownership and independent tests.
+采用本地优先的模块化单体架构：Tauri + React 桌面端与 FastAPI 服务分层，领域和应用逻辑不依赖具体框架、数据库或 Provider SDK。
 
-## Decision
+## 结果
 
-Build LectureAI as a local-first modular monolith:
-
-- Tauri owns native permissions, application lifecycle, and desktop packaging.
-- React owns presentation and local interaction state.
-- FastAPI owns application use cases and exposes a versioned local API.
-- Domain and application code depend on provider ports, not Whisper, OpenAI, SQLite, or ChromaDB SDKs.
-- SQLite is the source of truth; ChromaDB is a rebuildable retrieval index.
-
-## Alternatives Considered
-
-### Microservices
-
-Rejected for the MVP. Separate transcription, translation, and retrieval services would add deployment, networking, authentication, and observability overhead without independent scaling needs on a single desktop.
-
-### All logic in Tauri/Rust
-
-Rejected because the required speech and AI ecosystem is strongest in Python, while a full Rust rewrite would slow model integration and experimentation.
-
-### Browser-only application
-
-Rejected because reliable microphone permissions, local model processes, filesystem exports, and offline storage are core product requirements.
-
-## Consequences
-
-- Local data and audio can remain on the user's machine by default.
-- Provider adapters can be replaced and tested using in-memory fakes.
-- The application must manage a local FastAPI process during desktop startup and shutdown.
-- Native packaging needs both Rust and Python-side distribution work.
-- Modules can later be extracted into services only when measurements justify it.
+- 默认数据和音频可以留在用户设备上。
+- Mock Provider 可以在无网络、无 API Key 的环境中测试。
+- 后续可以替换 Whisper、LLM、Embedding 和向量数据库，而不重写核心用例。
+- 发布版需要继续完善桌面进程管理、权限和数据删除流程。

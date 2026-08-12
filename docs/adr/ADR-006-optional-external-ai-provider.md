@@ -1,20 +1,20 @@
-# ADR-006: Optional External AI Provider
+# ADR-006：可选的外部 AI Provider
 
-## Status
+## 状态
 
-Accepted
+已接受
 
-## Context
+## 背景
 
-LectureAI must remain usable and testable without network access, while allowing a later OpenAI-compatible deployment for summaries and RAG answers.
+LectureAI 必须在无网络环境中可用，同时允许未来接入 OpenAI-compatible 服务处理总结和 RAG 问答。
 
-## Decision
+## 决策
 
-The assistant selects its implementation through `build_ai_service`. `ai_provider=mock` is the default. `ai_provider=openai` requires an API key and uses the existing OpenAI-compatible endpoint settings. Provider failures are normalized to `RuntimeError` with redacted messages; API credentials are never included in exceptions or persisted data.
+通过 `build_ai_service` 选择实现。默认 `ai_provider=mock`。只有配置 `ai_provider=openai` 和 API Key 时才启用 OpenAI-compatible Adapter。Provider 错误统一转换为脱敏异常，凭据不会进入日志或持久化数据。
 
-## Consequences
+## 影响
 
-- Existing Mock behavior and offline tests remain stable.
-- Real provider integration is opt-in and can be tested with a fake `urlopen` transport.
-- Embeddings remain behind the separate `Embedder` port and currently use the deterministic Mock adapter.
-- Production rollout still needs provider metrics, retry policy, secret-management guidance, and desktop configuration UX.
+- 现有 Mock 行为和离线测试保持稳定。
+- 真实 Provider 可以使用 fake `urlopen` transport 测试。
+- Embedding 保持独立的 `Embedder` 端口，目前默认使用确定性的 Mock Adapter。
+- 生产发布仍需补充 Provider 指标、重试策略、密钥管理和桌面配置界面。

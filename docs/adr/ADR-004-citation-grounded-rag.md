@@ -1,22 +1,22 @@
-# ADR-004: Citation-Grounded RAG Boundary
+# ADR-004：带引用的课程 RAG
 
-## Status
+## 状态
 
-Accepted
+已接受
 
-## Context
+## 背景
 
-The classroom assistant needs course-aware answers while remaining usable offline during development. Keyword search alone is useful but brittle, while a vector provider must remain replaceable when a real embedding service is introduced.
+课堂助手需要回答课程问题，同时保持离线开发可用。关键词检索简单但不稳定，向量 Provider 则必须能够替换。
 
-## Decision
+## 决策
 
-The assistant uses a hybrid retriever behind `Embedder` and `VectorStore` ports. Persisted knowledge chunks are indexed per course using the deterministic Mock Embedder and queried together with SQLite FTS results. Results are deduplicated by chunk ID and converted into explicit answer sources.
+助手使用 `Embedder` 和 `VectorStore` 端口后的混合检索器。课程 Chunk 按课程 ID 建立索引，并与 SQLite FTS 结果合并。结果按 Chunk ID 去重，再转换成明确的回答来源。
 
-Answers are persisted as `qa_messages` with `qa_citations`. A course-scoped question with no matching evidence returns the existing explicit no-support answer and an empty citation list. Client-supplied sources remain supported for backward compatibility and controlled tests.
+回答保存到 `qa_messages` 和 `qa_citations`。课程问题没有证据时返回明确的无支持回答和空引用列表。手动传入来源的兼容路径继续保留。
 
-## Consequences
+## 影响
 
-- The default development path has no network or API key dependency.
-- Course IDs are applied at both keyword and vector retrieval boundaries; raw retrieved text is only passed to the selected AI adapter as source context.
-- The Mock Embedder is intentionally replaceable; its lexical behavior is not a production quality claim.
-- Future providers can implement the ports without changing HTTP contracts or the assistant UI.
+- 默认开发路径不需要网络或 API Key。
+- 关键词和向量检索都会应用课程 ID 隔离。
+- Mock Embedder 只用于确定性开发测试，不代表生产向量质量。
+- 后续替换真实 Provider 时无需修改 HTTP 契约和桌面界面。

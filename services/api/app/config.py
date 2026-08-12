@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_name: str = "LectureAI API"
     environment: str = "development"
     api_version: str = "0.1.0"
+    default_language: str = "zh-CN"
     database_url: str = "sqlite:///./data/lectureai.db"
     chroma_path: str = "./data/chroma"
     whisper_model: str = "tiny.en"
