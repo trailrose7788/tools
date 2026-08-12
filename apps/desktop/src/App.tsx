@@ -94,7 +94,12 @@ export function App() {
     setAssistantBusy(true);
     setAssistantError(null);
     try {
-      setMaterials(await generateStudyMaterials(segments.map((segment) => segment.text).join(" ")));
+      setMaterials(
+        await generateStudyMaterials(
+          sessionId ?? "adhoc",
+          segments.map((segment) => segment.text).join(" "),
+        ),
+      );
     } catch (reason) {
       setAssistantError(reason instanceof Error ? reason.message : "Could not generate study materials.");
     } finally {

@@ -24,6 +24,26 @@ async def test_generate_study_materials_returns_markdown_and_points() -> None:
         app.dependency_overrides.clear()
 
 
+async def test_generate_materials_requires_session_and_can_be_retrieved() -> None:
+    app.dependency_overrides[get_ai_service] = lambda: __import__(
+        "app.adapters.ai.mock_service", fromlist=["MockAIService"]
+    ).MockAIService()
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/api/v1/assistant/materials",
+                json={"sessionId": "session-ai", "transcript": "Routing chooses the next hop."},
+            )
+            retrieved = await client.get("/api/v1/assistant/materials/session-ai")
+        assert response.status_code == 200
+        assert response.json()["sessionId"] == "session-ai"
+        assert retrieved.status_code == 200
+        assert retrieved.json()["markdown"].startswith("# Class notes")
+    finally:
+        app.dependency_overrides.clear()
+
+
 async def test_ask_returns_citations_from_knowledge_base() -> None:
     app.dependency_overrides[get_ai_service] = lambda: __import__(
         "app.adapters.ai.mock_service", fromlist=["MockAIService"]

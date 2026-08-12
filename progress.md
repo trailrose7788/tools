@@ -50,3 +50,5 @@
 - Verification passed: backend 20 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.
 - Phase 3 complete: added explicit pending/completed/failed translation status while keeping English subtitles available on provider failure.
 - Verification passed: backend 21 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.
+- Phase 4 complete: persisted Mock AI summaries, Markdown notes, and knowledge points by classroom session with retrieve/regenerate behavior.
+- Verification passed: backend 23 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.

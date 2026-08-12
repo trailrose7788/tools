@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.adapters.ai.mock_service import MockAIService
+from app.adapters.persistence.ai_notes import SqliteStudyMaterialRepository
 from app.adapters.persistence.knowledge import SqliteKnowledgeRepository
 from app.config import Settings, get_settings
 from app.domain.ai import AIService, KnowledgeSource
@@ -10,6 +11,7 @@ router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
 class MaterialsRequest(BaseModel):
+    session_id: str = Field(default="adhoc", alias="sessionId", min_length=1, max_length=128)
     transcript: str = Field(min_length=1, max_length=200_000)
 
 
@@ -33,10 +35,38 @@ def get_knowledge_repository(settings: Settings = Depends(get_settings)) -> Sqli
     return SqliteKnowledgeRepository(settings.database_url)
 
 
+def get_study_material_repository(
+    settings: Settings = Depends(get_settings),
+) -> SqliteStudyMaterialRepository:
+    return SqliteStudyMaterialRepository(settings.database_url)
+
+
 @router.post("/materials")
-async def generate_materials(request: MaterialsRequest, service: AIService = Depends(get_ai_service)) -> dict:
+async def generate_materials(
+    request: MaterialsRequest,
+    service: AIService = Depends(get_ai_service),
+    repository: SqliteStudyMaterialRepository = Depends(get_study_material_repository),
+) -> dict:
     result = service.generate_study_materials(request.transcript)
+    repository.save(request.session_id, result)
     return {
+        "sessionId": request.session_id,
+        "summary": result.summary,
+        "knowledgePoints": [{"title": point.title, "explanation": point.explanation} for point in result.knowledge_points],
+        "markdown": result.markdown,
+    }
+
+
+@router.get("/materials/{session_id}")
+async def get_materials(
+    session_id: str,
+    repository: SqliteStudyMaterialRepository = Depends(get_study_material_repository),
+) -> dict:
+    result = repository.get(session_id)
+    if result is None:
+        return {"sessionId": session_id, "summary": None, "knowledgePoints": [], "markdown": None}
+    return {
+        "sessionId": session_id,
         "summary": result.summary,
         "knowledgePoints": [{"title": point.title, "explanation": point.explanation} for point in result.knowledge_points],
         "markdown": result.markdown,

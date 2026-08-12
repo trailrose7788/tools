@@ -69,13 +69,21 @@
 - [x] Add API, client, and component regression tests.
 - [x] Verify full backend/frontend regression suite.
 
-## Phase 4: Persistent Mock AI study materials (in progress)
+## Phase 4: Persistent Mock AI study materials (complete)
 
-- [ ] Add a study-material generation use case with explicit result status.
-- [ ] Persist summaries, Markdown notes, and knowledge points by classroom session.
-- [ ] Add retrieve/regenerate API behavior and tests.
-- [ ] Add desktop actions for generating and viewing persisted materials.
-- [ ] Verify full regression suite.
+- [x] Add a study-material generation use case with explicit result status.
+- [x] Persist summaries, Markdown notes, and knowledge points by classroom session.
+- [x] Add retrieve/regenerate API behavior and tests.
+- [x] Add desktop actions for generating and viewing persisted materials.
+- [x] Verify full regression suite.
+
+## Phase 5: Course document ingestion (in progress)
+
+- [ ] Add secure PDF/PPT/PPTX upload contracts and document metadata.
+- [ ] Add parser ports with deterministic Mock parser fixtures.
+- [ ] Persist parser status, content hash, page/slide metadata, and chunks.
+- [ ] Add upload, duplicate, invalid-file, and chunking tests.
+- [ ] Keep raw course files local and outside HTTP response payloads.
 
 ## Phase 3: Desktop capture vertical slice
 

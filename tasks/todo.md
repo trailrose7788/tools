@@ -80,10 +80,15 @@
   - Verify: API/client/component tests and full regression suite.
   - Files: transcription response contract, translation adapter response, bilingual subtitle UI.
 
-- [ ] V4-T1: Persist Mock AI study materials
+- [x] V4-T1: Persist Mock AI study materials
   - Acceptance: generated summary, knowledge points, and Markdown notes are stored by classroom session and can be retrieved.
   - Verify: use-case, repository, API, and desktop tests.
   - Files: AI persistence adapter, study-material API, assistant workflow.
+
+- [ ] V5-T1: Add secure course document ingestion
+  - Acceptance: bounded PDF/PPT/PPTX uploads are hashed, parsed through adapters, chunked, and searchable without exposing raw files.
+  - Verify: parser, duplicate, invalid-file, and API tests.
+  - Files: document domain, upload adapter, parser ports, knowledge persistence.
 
 - [ ] V3-T1: Add resilient translation status contract
   - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.

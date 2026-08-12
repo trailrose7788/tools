@@ -23,8 +23,11 @@ export interface AssistantAnswer {
   sources: AssistantSource[];
 }
 
-export async function generateStudyMaterials(transcript: string): Promise<StudyMaterials> {
-  const response = await postJson("/assistant/materials", { transcript });
+export async function generateStudyMaterials(
+  sessionId: string,
+  transcript: string,
+): Promise<StudyMaterials> {
+  const response = await postJson("/assistant/materials", { sessionId, transcript });
   return response as StudyMaterials;
 }
 
