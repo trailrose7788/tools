@@ -54,3 +54,5 @@
 - Verification passed: backend 23 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
 - Phase 5 complete: added bounded PDF/PPT/PPTX upload validation, Mock Parser Adapter, content hashing, source-aware sections, and knowledge-base indexing without raw-file persistence.
 - Verification passed: backend 26 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
+- Phase 6 complete: added Embedder and VectorStore ports, deterministic Mock Embedder, in-memory cosine retrieval, embedding metadata schema, and hybrid keyword/vector retrieval with course isolation.
+- Verification passed: backend 29 tests and Ruff.

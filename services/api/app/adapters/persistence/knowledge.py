@@ -39,6 +39,14 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
                     content TEXT NOT NULL,
                     UNIQUE(document_id, chunk_index)
                 );
+                CREATE TABLE IF NOT EXISTS knowledge_embeddings (
+                    chunk_id TEXT PRIMARY KEY REFERENCES knowledge_chunks(chunk_id) ON DELETE CASCADE,
+                    embedding_model TEXT NOT NULL,
+                    embedding_version TEXT NOT NULL,
+                    embedding_dimension INTEGER NOT NULL,
+                    vector_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_chunks_fts USING fts5(
                     chunk_id UNINDEXED, course_id UNINDEXED, title, content
                 );

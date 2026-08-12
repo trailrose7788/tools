@@ -90,10 +90,15 @@
   - Verify: parser, duplicate, invalid-file, and API tests.
   - Files: document domain, upload adapter, parser ports, knowledge persistence.
 
-- [ ] V6-T1: Add embedding and vector retrieval ports
+- [x] V6-T1: Add embedding and vector retrieval ports
   - Acceptance: Mock embedding/vector adapters work offline and retrieval preserves course-scoped citations.
   - Verify: embedder, vector store, hybrid retrieval, and RAG tests.
   - Files: AI/vector ports, mock adapters, retrieval use case.
+
+- [ ] V7-T1: Connect hybrid retrieval to citation-grounded RAG
+  - Acceptance: course-scoped answers cite indexed chunks and return a clear no-evidence result.
+  - Verify: RAG use-case, API, persistence, and isolation tests.
+  - Files: retrieval wiring, assistant application service, Q&A repository/API.
 
 - [ ] V3-T1: Add resilient translation status contract
   - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.

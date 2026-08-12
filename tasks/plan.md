@@ -85,13 +85,21 @@
 - [x] Add upload, duplicate, invalid-file, and chunking tests.
 - [x] Keep raw course files local and outside HTTP response payloads.
 
-## Phase 6: Embedding and vector retrieval ports (in progress)
+## Phase 6: Embedding and vector retrieval ports (complete)
 
-- [ ] Define Embedder and VectorStore ports.
-- [ ] Add deterministic Mock Embedder and in-memory vector store.
-- [ ] Add embedding version/dimension metadata to indexed chunks.
-- [ ] Add hybrid retrieval contract with FTS fallback.
-- [ ] Verify RAG citations and course isolation.
+- [x] Define Embedder and VectorStore ports.
+- [x] Add deterministic Mock Embedder and in-memory vector store.
+- [x] Add embedding version/dimension metadata to indexed chunks.
+- [x] Add hybrid retrieval contract with FTS fallback.
+- [x] Verify vector retrieval course isolation and deduplication behavior.
+
+## Phase 7: Citation-grounded RAG answers (in progress)
+
+- [ ] Build course-scoped vector index from persisted knowledge chunks.
+- [ ] Wire hybrid retrieval into the assistant answer use case.
+- [ ] Return persisted Q&A messages with source citations.
+- [ ] Define no-evidence behavior and prompt-injection-safe context boundaries.
+- [ ] Verify API, persistence, course isolation, and frontend answer states.
 
 ## Phase 3: Desktop capture vertical slice
 
