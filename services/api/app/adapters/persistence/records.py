@@ -3,6 +3,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
+from app.adapters.persistence.migrations import SqliteMigrationRunner
 from app.domain.records import ClassroomRecord, RecordSegment
 
 
@@ -10,6 +11,7 @@ class SqliteRecordRepository:
     def __init__(self, database_url: str):
         self._path = database_url.removeprefix("sqlite:///")
         Path(self._path).parent.mkdir(parents=True, exist_ok=True)
+        SqliteMigrationRunner(database_url).run()
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:

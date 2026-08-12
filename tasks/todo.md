@@ -64,3 +64,8 @@
   - Acceptance: completed bilingual segments can be explicitly saved to SQLite without raw audio.
   - Verify: repository/API tests and frontend save-flow test.
   - Files: records domain, SQLite adapter, save API, workspace action.
+
+- [x] V1-T1: Add SQLite migrations and normalized classroom history
+  - Acceptance: migrations are idempotent; classroom sessions and transcript segments can be queried independently.
+  - Verify: migration, repository, and API tests.
+  - Files: persistence migration runner, session domain/repository, history HTTP adapter.

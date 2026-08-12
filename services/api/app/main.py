@@ -7,6 +7,7 @@ from app.adapters.http.assistant import router as assistant_router
 from app.adapters.http.health import router as health_router
 from app.adapters.http.knowledge import router as knowledge_router
 from app.adapters.http.records import router as records_router
+from app.adapters.http.sessions import router as sessions_router
 from app.adapters.http.transcription import router as transcription_router
 from app.config import get_settings
 
@@ -28,6 +29,7 @@ app.include_router(transcription_router, prefix="/api/v1")
 app.include_router(records_router, prefix="/api/v1")
 app.include_router(assistant_router, prefix="/api/v1")
 app.include_router(knowledge_router, prefix="/api/v1")
+app.include_router(sessions_router, prefix="/api/v1")
 
 
 @app.exception_handler(HTTPException)

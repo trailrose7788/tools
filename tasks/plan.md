@@ -46,6 +46,14 @@
 - Add SQLite migrations and repositories behind ports.
 - Add API integration tests with a temporary database.
 
+## Phase 1: Database migrations and classroom history (complete)
+
+- [x] Add an idempotent SQLite migration runner and schema version table.
+- [x] Normalize classroom sessions and transcript segments while preserving Version 0.2 records.
+- [x] Add create, end, list, and search classroom session APIs.
+- [x] Add repository and API tests for migration and history behavior.
+- [x] Verify existing transcription, translation, AI, and knowledge-base behavior.
+
 ## Phase 3: Desktop capture vertical slice
 
 - Implement Tauri microphone permission and bounded audio chunking.
