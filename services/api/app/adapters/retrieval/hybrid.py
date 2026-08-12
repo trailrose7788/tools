@@ -1,5 +1,7 @@
+import re
+
 from app.domain.knowledge import KnowledgeChunk, KnowledgeRepository
-from app.domain.vector import Embedder, VectorStore
+from app.domain.vector import Embedder, VectorRecord, VectorStore
 
 
 class HybridRetriever:
@@ -9,12 +11,30 @@ class HybridRetriever:
         self._vector_store = vector_store
 
     def search(self, course_id: str, query: str, limit: int = 5) -> list[KnowledgeChunk]:
+        list_chunks = getattr(self._keyword_repository, "list_chunks", None)
+        if list_chunks is not None:
+            self._vector_store.upsert(
+                [
+                    VectorRecord(
+                        chunk_id=chunk.chunk_id,
+                        course_id=course_id,
+                        document_title=chunk.title,
+                        content=chunk.content,
+                        vector=self._embedder.embed(chunk.content),
+                    )
+                    for chunk in list_chunks(course_id)
+                ]
+            )
         keyword_results = self._keyword_repository.search(course_id, query, limit)
         vector_results = self._vector_store.query(course_id, self._embedder.embed(query), limit)
         results = list(keyword_results)
         seen = {chunk.chunk_id for chunk in results}
         for record in vector_results:
             if record.chunk_id in seen:
+                continue
+            query_terms = set(re.findall(r"[a-z0-9]+", query.lower()))
+            content_terms = set(re.findall(r"[a-z0-9]+", record.content.lower()))
+            if not query_terms.intersection(content_terms):
                 continue
             results.append(
                 KnowledgeChunk(

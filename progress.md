@@ -56,3 +56,5 @@
 - Verification passed: backend 26 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
 - Phase 6 complete: added Embedder and VectorStore ports, deterministic Mock Embedder, in-memory cosine retrieval, embedding metadata schema, and hybrid keyword/vector retrieval with course isolation.
 - Verification passed: backend 29 tests and Ruff.
+- Phase 7 complete: connected course-scoped hybrid retrieval to Mock RAG answers, persisted Q&A messages and citations, and defined no-evidence behavior for unrelated questions.
+- Verification passed: backend 30 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.

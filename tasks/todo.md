@@ -95,10 +95,15 @@
   - Verify: embedder, vector store, hybrid retrieval, and RAG tests.
   - Files: AI/vector ports, mock adapters, retrieval use case.
 
-- [ ] V7-T1: Connect hybrid retrieval to citation-grounded RAG
+- [x] V7-T1: Connect hybrid retrieval to citation-grounded RAG
   - Acceptance: course-scoped answers cite indexed chunks and return a clear no-evidence result.
   - Verify: RAG use-case, API, persistence, and isolation tests.
   - Files: retrieval wiring, assistant application service, Q&A repository/API.
+
+- [ ] V8-T1: Add classroom and study-material exports
+  - Acceptance: saved records export to Markdown and PDF without exposing raw audio.
+  - Verify: export adapter, API, file-content, and desktop workflow tests.
+  - Files: export ports/adapters, history API, desktop actions.
 
 - [ ] V3-T1: Add resilient translation status contract
   - Acceptance: translation state is explicit; failed translation does not hide or delay English subtitles.

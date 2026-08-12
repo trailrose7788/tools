@@ -1,6 +1,7 @@
 import hashlib
 import sqlite3
 from pathlib import Path
+from uuid import uuid4
 
 from app.domain.documents import ParsedDocument
 from app.domain.knowledge import Course, KnowledgeChunk, KnowledgeDocument, KnowledgeRepository
@@ -9,11 +10,16 @@ from app.domain.knowledge import Course, KnowledgeChunk, KnowledgeDocument, Know
 class SqliteKnowledgeRepository(KnowledgeRepository):
     def __init__(self, database_url: str):
         self._path = database_url.removeprefix("sqlite:///")
-        Path(self._path).parent.mkdir(parents=True, exist_ok=True)
+        self._uri = self._path == ":memory:"
+        if self._uri:
+            self._path = "file:lectureai-knowledge?mode=memory&cache=shared"
+            self._anchor = sqlite3.connect(self._path, uri=True)
+        else:
+            Path(self._path).parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._path)
+        return sqlite3.connect(self._path, uri=self._uri)
 
     def _initialize(self) -> None:
         with self._connect() as connection:
@@ -133,3 +139,27 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
                     (course_id, f"%{query}%", limit),
                 ).fetchall()
         return [KnowledgeChunk(chunk_id=row[0], document_id=row[1], title=row[2], content=row[3]) for row in rows]
+
+    def list_chunks(self, course_id: str) -> list[KnowledgeChunk]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT c.chunk_id, c.document_id, d.title, c.content "
+                "FROM knowledge_chunks c JOIN knowledge_documents d ON d.document_id = c.document_id "
+                "WHERE d.course_id = ? ORDER BY c.document_id, c.chunk_index",
+                (course_id,),
+            ).fetchall()
+        return [KnowledgeChunk(chunk_id=row[0], document_id=row[1], title=row[2], content=row[3]) for row in rows]
+
+    def save_answer(self, course_id: str | None, question: str, answer: str, chunk_ids: list[str]) -> str:
+        message_id = f"qa-{uuid4().hex}"
+        with self._connect() as connection:
+            connection.execute(
+                "INSERT INTO qa_messages(message_id, course_id, question, answer, created_at) "
+                "VALUES (?, ?, ?, ?, datetime('now'))",
+                (message_id, course_id, question, answer),
+            )
+            connection.executemany(
+                "INSERT INTO qa_citations(message_id, chunk_id) VALUES (?, ?)",
+                [(message_id, chunk_id) for chunk_id in chunk_ids],
+            )
+        return message_id

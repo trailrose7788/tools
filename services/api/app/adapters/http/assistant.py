@@ -1,9 +1,12 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from app.adapters.ai.mock_embeddings import MockEmbedder
 from app.adapters.ai.mock_service import MockAIService
 from app.adapters.persistence.ai_notes import SqliteStudyMaterialRepository
 from app.adapters.persistence.knowledge import SqliteKnowledgeRepository
+from app.adapters.retrieval.hybrid import HybridRetriever
+from app.adapters.vector.memory_store import InMemoryVectorStore
 from app.config import Settings, get_settings
 from app.domain.ai import AIService, KnowledgeSource
 
@@ -39,6 +42,10 @@ def get_study_material_repository(
     settings: Settings = Depends(get_settings),
 ) -> SqliteStudyMaterialRepository:
     return SqliteStudyMaterialRepository(settings.database_url)
+
+
+def get_retriever(repository: SqliteKnowledgeRepository = Depends(get_knowledge_repository)) -> HybridRetriever:
+    return HybridRetriever(repository, MockEmbedder(), InMemoryVectorStore())
 
 
 @router.post("/materials")
@@ -78,6 +85,7 @@ async def ask_question(
     request: AskRequest,
     service: AIService = Depends(get_ai_service),
     repository: SqliteKnowledgeRepository = Depends(get_knowledge_repository),
+    retriever: HybridRetriever = Depends(get_retriever),
 ) -> dict:
     source_requests = request.sources
     if request.course_id and not source_requests:
@@ -87,7 +95,7 @@ async def ask_question(
                 documentTitle=chunk.title,
                 content=chunk.content,
             )
-            for chunk in repository.search(request.course_id, request.question)
+            for chunk in retriever.search(request.course_id, request.question)
         ]
     result = service.answer_question(
         request.question,
@@ -100,7 +108,14 @@ async def ask_question(
             for source in source_requests
         ],
     )
+    message_id = repository.save_answer(
+        request.course_id,
+        request.question,
+        result.answer,
+        [source.chunk_id for source in result.sources],
+    )
     return {
+        "messageId": message_id,
         "answer": result.answer,
         "sources": [{"chunkId": source.chunk_id, "documentTitle": source.document_title} for source in result.sources],
     }

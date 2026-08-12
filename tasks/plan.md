@@ -93,13 +93,20 @@
 - [x] Add hybrid retrieval contract with FTS fallback.
 - [x] Verify vector retrieval course isolation and deduplication behavior.
 
-## Phase 7: Citation-grounded RAG answers (in progress)
+## Phase 7: Citation-grounded RAG answers (complete)
 
-- [ ] Build course-scoped vector index from persisted knowledge chunks.
-- [ ] Wire hybrid retrieval into the assistant answer use case.
-- [ ] Return persisted Q&A messages with source citations.
-- [ ] Define no-evidence behavior and prompt-injection-safe context boundaries.
-- [ ] Verify API, persistence, course isolation, and frontend answer states.
+- [x] Build course-scoped vector index from persisted knowledge chunks.
+- [x] Wire hybrid retrieval into the assistant answer use case.
+- [x] Return persisted Q&A messages with source citations.
+- [x] Define no-evidence behavior and prompt-injection-safe context boundaries.
+- [x] Verify API, persistence, course isolation, and frontend regression behavior.
+
+## Phase 8: Export and study workflow (in progress)
+
+- [ ] Add Markdown export for saved classroom sessions and AI notes.
+- [ ] Add deterministic PDF export adapter and download endpoint.
+- [ ] Add desktop export controls and history search workflow.
+- [ ] Verify export content, file safety, and frontend states.
 
 ## Phase 3: Desktop capture vertical slice
 
