@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+  TranscriptionApiError,
   transcribeAudioChunk,
   type TranscriptSegment,
 } from "../api/transcription";
@@ -86,6 +87,9 @@ export function useLiveTranscription(): LiveTranscription {
           setError(errorMessage(reason));
         }
       },
+      3,
+      2,
+      isRetryableTranscriptionError,
     );
     const recorder = new MicrophoneRecorder({
       onChunk: (chunk) => queue.enqueue(chunk),
@@ -143,4 +147,11 @@ function microphoneErrorMessage(reason: unknown): string {
 
 function errorMessage(reason: unknown): string {
   return reason instanceof Error ? reason.message : "Audio transcription failed.";
+}
+
+function isRetryableTranscriptionError(reason: unknown): boolean {
+  if (reason instanceof TranscriptionApiError) {
+    return reason.status === 408 || reason.status === 429 || reason.status >= 500;
+  }
+  return reason instanceof TypeError;
 }

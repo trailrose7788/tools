@@ -54,6 +54,13 @@
 - [x] Add repository and API tests for migration and history behavior.
 - [x] Verify existing transcription, translation, AI, and knowledge-base behavior.
 
+## Phase 2: Audio and transcription reliability (complete)
+
+- [x] Add bounded retry behavior for transient transcription failures.
+- [x] Preserve serial processing and final error reporting semantics.
+- [x] Add retry/backpressure regression tests without changing the API contract.
+- [x] Verify existing microphone, transcription, translation, and session behavior.
+
 ## Phase 3: Desktop capture vertical slice
 
 - Implement Tauri microphone permission and bounded audio chunking.

@@ -46,3 +46,5 @@
 - Added normalized classroom/session/transcript, course/document/chunk, AI note, knowledge point, QA message, and citation tables while retaining the Version 0.2 JSON record compatibility table.
 - Phase 1 complete: added idempotent SQLite migrations, normalized classroom session history, create/end/list/search session APIs, and migration/session regression tests.
 - Verification passed: backend 20 tests and Ruff; frontend 18 tests, TypeScript, and Vite production build.
+- Phase 2 complete: added bounded retry support for transient transcription failures while preserving serial queue processing and permanent-failure reporting.
+- Verification passed: backend 20 tests and Ruff; frontend 20 tests, TypeScript, and Vite production build.

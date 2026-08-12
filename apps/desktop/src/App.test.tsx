@@ -151,6 +151,22 @@ describe("LectureAI live transcription", () => {
           }),
           { status: 502 },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: "TRANSCRIPTION_FAILED", message: "Audio transcription failed." },
+          }),
+          { status: 502 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: "TRANSCRIPTION_FAILED", message: "Audio transcription failed." },
+          }),
+          { status: 502 },
+        ),
       );
     render(<App />);
 
@@ -162,7 +178,7 @@ describe("LectureAI live transcription", () => {
 
     expect(await screen.findByText("First successful segment.")).toBeInTheDocument();
     expect(await screen.findByText("Audio transcription failed.")).toBeInTheDocument();
-    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(5));
   });
 
   it("shows translated text and saves a completed classroom record", async () => {

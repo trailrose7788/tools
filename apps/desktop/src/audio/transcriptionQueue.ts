@@ -2,6 +2,7 @@ import type { AudioChunk } from "./microphoneRecorder";
 
 type ProcessChunk = (chunk: AudioChunk) => Promise<void>;
 type ReportFailure = (chunk: AudioChunk, error: unknown) => void;
+type ShouldRetry = (error: unknown) => boolean;
 
 export class TranscriptionQueue {
   private readonly pending: AudioChunk[] = [];
@@ -11,6 +12,8 @@ export class TranscriptionQueue {
     private readonly processChunk: ProcessChunk,
     private readonly reportFailure?: ReportFailure,
     private readonly maxPending = 3,
+    private readonly maxRetries = 0,
+    private readonly shouldRetry: ShouldRetry = () => false,
   ) {}
 
   enqueue(chunk: AudioChunk): void {
@@ -41,10 +44,18 @@ export class TranscriptionQueue {
           continue;
         }
 
-        try {
-          await this.processChunk(chunk);
-        } catch (error) {
-          this.reportFailure?.(chunk, error);
+        let attempt = 0;
+        while (true) {
+          try {
+            await this.processChunk(chunk);
+            break;
+          } catch (error) {
+            if (attempt >= this.maxRetries || !this.shouldRetry(error)) {
+              this.reportFailure?.(chunk, error);
+              break;
+            }
+            attempt += 1;
+          }
         }
       }
     } finally {

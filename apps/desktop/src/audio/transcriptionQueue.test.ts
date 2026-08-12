@@ -108,4 +108,49 @@ describe("TranscriptionQueue", () => {
 
     expect(completed).toEqual([0, 1]);
   });
+
+  it("retries a retryable chunk before reporting failure", async () => {
+    let attempts = 0;
+    const completed: number[] = [];
+    const queue = new TranscriptionQueue(
+      async (item) => {
+        attempts += 1;
+        if (attempts === 1) {
+          throw new Error("temporary failure");
+        }
+        completed.push(item.sequence);
+      },
+      undefined,
+      3,
+      2,
+      () => true,
+    );
+
+    queue.enqueue(chunk(0));
+    await queue.drain();
+
+    expect(attempts).toBe(2);
+    expect(completed).toEqual([0]);
+  });
+
+  it("stops retrying after the bounded retry count", async () => {
+    let attempts = 0;
+    const failures: number[] = [];
+    const queue = new TranscriptionQueue(
+      async () => {
+        attempts += 1;
+        throw new Error("temporary failure");
+      },
+      (item) => failures.push(item.sequence),
+      3,
+      2,
+      () => true,
+    );
+
+    queue.enqueue(chunk(0));
+    await queue.drain();
+
+    expect(attempts).toBe(3);
+    expect(failures).toEqual([0]);
+  });
 });

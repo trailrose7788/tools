@@ -69,3 +69,8 @@
   - Acceptance: migrations are idempotent; classroom sessions and transcript segments can be queried independently.
   - Verify: migration, repository, and API tests.
   - Files: persistence migration runner, session domain/repository, history HTTP adapter.
+
+- [x] V2-T1: Harden bounded transcription queue
+  - Acceptance: transient chunk failures retry within a bounded attempt count; permanent failures remain recoverable and later chunks continue.
+  - Verify: queue unit tests and full frontend regression suite.
+  - Files: frontend transcription queue and live transcription hook.
