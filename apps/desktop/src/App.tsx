@@ -32,17 +32,17 @@ import { useLiveTranscription } from "./audio/useLiveTranscription";
 type ApiState = "checking" | "connected" | "offline";
 
 const recordingLabels = {
-  idle: "Ready",
-  requesting: "Requesting microphone",
-  recording: "Recording",
-  stopping: "Finishing transcript",
+  idle: "准备就绪",
+  requesting: "请求麦克风权限",
+  recording: "正在录音",
+  stopping: "正在完成识别",
 } as const;
 
 export function App() {
   const [apiState, setApiState] = useState<ApiState>("checking");
   const { error, recordingState, segments, startRecording, stopRecording, sessionId } =
     useLiveTranscription();
-  const [recordTitle, setRecordTitle] = useState("Untitled class");
+  const [recordTitle, setRecordTitle] = useState("未命名课程");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState<"markdown" | "pdf" | null>(null);
@@ -53,7 +53,7 @@ export function App() {
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantError, setAssistantError] = useState<string | null>(null);
   const [courseId, setCourseId] = useState("default-course");
-  const [courseTitle, setCourseTitle] = useState("My course");
+  const [courseTitle, setCourseTitle] = useState("我的课程");
   const [documentText, setDocumentText] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
@@ -82,7 +82,7 @@ export function App() {
     try {
       await saveClassroomRecord(
         sessionId,
-        recordTitle.trim() || "Untitled class",
+        recordTitle.trim() || "未命名课程",
         segments.map((segment) => ({
           startMs: segment.startMs,
           endMs: segment.endMs,
@@ -94,7 +94,7 @@ export function App() {
       setSaveState("saved");
     } catch (reason) {
       setSaveState("idle");
-      setSaveError(reason instanceof Error ? reason.message : "Classroom record could not be saved.");
+      setSaveError(reason instanceof Error ? reason.message : "课堂记录保存失败。");
     }
   }
 
@@ -111,7 +111,7 @@ export function App() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (reason) {
-      setSaveError(reason instanceof Error ? reason.message : "Classroom export could not be downloaded.");
+      setSaveError(reason instanceof Error ? reason.message : "课堂记录导出失败。");
     } finally {
       setExportBusy(null);
     }
@@ -122,7 +122,7 @@ export function App() {
     try {
       setHistory(await listClassroomSessions(historyQuery));
     } catch (reason) {
-      setHistoryError(reason instanceof Error ? reason.message : "Classroom history could not be loaded.");
+      setHistoryError(reason instanceof Error ? reason.message : "课堂历史加载失败。");
     }
   }
 
@@ -138,7 +138,7 @@ export function App() {
         ),
       );
     } catch (reason) {
-      setAssistantError(reason instanceof Error ? reason.message : "Could not generate study materials.");
+      setAssistantError(reason instanceof Error ? reason.message : "学习资料生成失败。");
     } finally {
       setAssistantBusy(false);
     }
@@ -153,7 +153,7 @@ export function App() {
       await addCourseDocument(courseId, `${courseId}-document`, courseTitle, documentText);
       setDocumentText("");
     } catch (reason) {
-      setAssistantError(reason instanceof Error ? reason.message : "Could not add course material.");
+      setAssistantError(reason instanceof Error ? reason.message : "课程资料添加失败。");
     } finally {
       setAssistantBusy(false);
     }
@@ -166,7 +166,7 @@ export function App() {
     try {
       setAnswer(await askAssistant(question, courseId));
     } catch (reason) {
-      setAssistantError(reason instanceof Error ? reason.message : "Could not answer the question.");
+      setAssistantError(reason instanceof Error ? reason.message : "问题回答失败。");
     } finally {
       setAssistantBusy(false);
     }
@@ -181,33 +181,33 @@ export function App() {
           </div>
           <div>
             <strong>LectureAI</strong>
-            <span>Version 0.3</span>
+            <span>版本 0.3</span>
           </div>
         </div>
 
-        <nav aria-label="Primary navigation">
+        <nav aria-label="主导航">
           <a className="nav-item active" href="#transcript">
             <FileAudio size={17} />
-            Live transcript
+            实时字幕
           </a>
           <a className="nav-item" href="#history">
             <History size={17} />
-            Classroom history
+            课堂历史
           </a>
         </nav>
 
         <div className="sidebar-status">
-          <span>Transcription</span>
-          <strong>English</strong>
-          <small>Faster Whisper · Local API</small>
+          <span>语音识别</span>
+          <strong>英文</strong>
+          <small>Faster Whisper · 本地服务</small>
         </div>
       </aside>
 
       <main className="workspace">
         <header className="topbar">
           <div>
-            <span className="eyebrow">Classroom workspace</span>
-            <h1>Live transcription</h1>
+            <span className="eyebrow">课堂工作台</span>
+            <h1>实时语音识别</h1>
           </div>
           <ApiStatus state={apiState} />
         </header>
@@ -228,7 +228,7 @@ export function App() {
             {recordingState === "recording" ? (
               <button className="stop-command" type="button" onClick={stopRecording}>
                 <Square size={16} fill="currentColor" />
-                Stop recording
+                停止录音
               </button>
             ) : (
               <button
@@ -238,7 +238,7 @@ export function App() {
                 disabled={!canStart}
               >
                 {isBusy ? <LoaderCircle className="spin" size={18} /> : <Mic size={18} />}
-                {recordingState === "requesting" ? "Opening microphone" : "Start recording"}
+                {recordingState === "requesting" ? "正在打开麦克风" : "开始录音"}
               </button>
             )}
           </div>
@@ -247,7 +247,7 @@ export function App() {
         {apiState === "offline" && (
           <div className="notice error-notice" role="alert">
             <CircleAlert size={18} />
-            <span>The local API is offline. Start the backend before recording.</span>
+            <span>本地服务未连接，请先启动后端服务。</span>
           </div>
         )}
         {error && (
@@ -260,18 +260,18 @@ export function App() {
         <section id="transcript" className="transcript-pane" aria-labelledby="transcript-title">
           <div className="pane-header">
             <div>
-              <span className="section-label">English · Timestamped</span>
-              <h2 id="transcript-title">Live transcript</h2>
+              <span className="section-label">英文 · 带时间戳</span>
+              <h2 id="transcript-title">实时字幕</h2>
             </div>
-            <div className="transcript-stats" aria-label="Transcript statistics">
-              <span>{segments.length} segments</span>
+            <div className="transcript-stats" aria-label="字幕统计">
+              <span>{segments.length} 段</span>
               <span>{formatTimestamp(transcriptDuration)}</span>
             </div>
           </div>
 
           {segments.length > 0 && recordingState === "idle" && (
             <div className="record-save-bar">
-              <label htmlFor="record-title">Class title</label>
+              <label htmlFor="record-title">课程名称</label>
               <input
                 id="record-title"
                 value={recordTitle}
@@ -283,17 +283,17 @@ export function App() {
               />
               <button className="save-command" type="button" onClick={saveRecord} disabled={saveState === "saving"}>
                 <Save size={16} />
-                {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved" : "Save record"}
+                {saveState === "saving" ? "保存中" : saveState === "saved" ? "已保存" : "保存记录"}
               </button>
               {saveState === "saved" && (
-                <div className="export-actions" aria-label="Export classroom record">
-                  <button type="button" title="Download Markdown" onClick={() => downloadExport("markdown")} disabled={exportBusy !== null}>
+                <div className="export-actions" aria-label="导出课堂记录">
+                  <button type="button" title="下载 Markdown" onClick={() => downloadExport("markdown")} disabled={exportBusy !== null}>
                     <Download size={15} />
-                    {exportBusy === "markdown" ? "Preparing" : "Markdown"}
+                    {exportBusy === "markdown" ? "准备中" : "Markdown"}
                   </button>
-                  <button type="button" title="Download PDF" onClick={() => downloadExport("pdf")} disabled={exportBusy !== null}>
+                  <button type="button" title="下载 PDF" onClick={() => downloadExport("pdf")} disabled={exportBusy !== null}>
                     <Download size={15} />
-                    {exportBusy === "pdf" ? "Preparing" : "PDF"}
+                    {exportBusy === "pdf" ? "准备中" : "PDF"}
                   </button>
                 </div>
               )}
@@ -304,7 +304,7 @@ export function App() {
           {segments.length === 0 ? (
             <div className="transcript-empty">
               <FileAudio size={24} />
-              <p>No transcript yet.</p>
+              <p>暂无字幕。</p>
             </div>
           ) : (
             <ol className="transcript-list" aria-live="polite">
@@ -317,8 +317,8 @@ export function App() {
                     <p>{segment.text}</p>
                     <p className={`translation-copy ${segment.translationStatus ?? "pending"}`}>
                       {segment.translationStatus === "failed"
-                        ? "Translation unavailable"
-                        : segment.translation || "Translating..."}
+                        ? "翻译暂不可用"
+                        : segment.translation || "翻译中..."}
                     </p>
                   </div>
                 </li>
@@ -330,21 +330,21 @@ export function App() {
         <section className="assistant-pane" aria-labelledby="assistant-title">
           <div className="pane-header">
             <div>
-              <span className="section-label">Mock AI Service</span>
-              <h2 id="assistant-title">AI classroom assistant</h2>
+              <span className="section-label">Mock AI 服务</span>
+              <h2 id="assistant-title">AI 课堂助手</h2>
             </div>
             <button className="assistant-command" type="button" onClick={generateMaterials} disabled={assistantBusy || segments.length === 0}>
               <Sparkles size={16} />
-              {assistantBusy ? "Working" : "Generate notes"}
+              {assistantBusy ? "处理中" : "生成学习笔记"}
             </button>
           </div>
           {assistantError && <div className="notice error-notice" role="alert">{assistantError}</div>}
           {materials && (
             <div className="assistant-grid">
               <div>
-                <h3>Summary</h3>
+                <h3>课堂总结</h3>
                 <p>{materials.summary}</p>
-                <h3>Knowledge points</h3>
+                <h3>知识点</h3>
                 <ul className="knowledge-points">
                   {materials.knowledgePoints.map((point) => <li key={point.title}><strong>{point.title}</strong>{point.explanation}</li>)}
                 </ul>
@@ -354,19 +354,19 @@ export function App() {
           )}
           <div className="knowledge-tools">
             <div className="tool-block">
-              <h3>Course knowledge base</h3>
+              <h3>课程知识库</h3>
               <div className="inline-fields">
-                <input aria-label="Course ID" value={courseId} onChange={(event) => setCourseId(event.target.value)} placeholder="Course ID" />
-                <input aria-label="Course title" value={courseTitle} onChange={(event) => setCourseTitle(event.target.value)} placeholder="Course title" />
+                <input aria-label="课程 ID" value={courseId} onChange={(event) => setCourseId(event.target.value)} placeholder="课程 ID" />
+                <input aria-label="课程名称" value={courseTitle} onChange={(event) => setCourseTitle(event.target.value)} placeholder="课程名称" />
               </div>
-              <textarea aria-label="Course material" value={documentText} onChange={(event) => setDocumentText(event.target.value)} placeholder="Paste course material" />
-              <button className="secondary-command" type="button" onClick={indexCourse} disabled={assistantBusy || !documentText.trim()}>Add material</button>
+              <textarea aria-label="课程资料" value={documentText} onChange={(event) => setDocumentText(event.target.value)} placeholder="粘贴课程资料" />
+              <button className="secondary-command" type="button" onClick={indexCourse} disabled={assistantBusy || !documentText.trim()}>添加资料</button>
             </div>
             <div className="tool-block">
-              <h3>Ask the course</h3>
-              <textarea aria-label="Question" value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask a question" />
-              <button className="secondary-command" type="button" onClick={askQuestion} disabled={assistantBusy || !question.trim()}>Ask</button>
-              {answer && <div className="answer-box"><p>{answer.answer}</p><small>Sources: {answer.sources.map((source) => source.documentTitle).join(", ") || "None"}</small></div>}
+              <h3>课程问答</h3>
+              <textarea aria-label="问题" value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="输入你的问题" />
+              <button className="secondary-command" type="button" onClick={askQuestion} disabled={assistantBusy || !question.trim()}>提问</button>
+              {answer && <div className="answer-box"><p>{answer.answer}</p><small>来源：{answer.sources.map((source) => source.documentTitle).join(", ") || "无"}</small></div>}
             </div>
           </div>
         </section>
@@ -374,28 +374,28 @@ export function App() {
         <section id="history" className="history-pane" aria-labelledby="history-title">
           <div className="pane-header">
             <div>
-              <span className="section-label">Saved locally</span>
-              <h2 id="history-title">Classroom history</h2>
+              <span className="section-label">本地保存</span>
+              <h2 id="history-title">课堂历史</h2>
             </div>
             <button className="secondary-command" type="button" onClick={loadHistory}>
               <History size={15} />
-              Load history
+              加载历史
             </button>
           </div>
           <div className="history-tools">
-            <input aria-label="Search classroom history" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="Search title or course" />
+            <input aria-label="搜索课堂历史" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="搜索课程名称或课程 ID" />
           </div>
           {historyError && <div className="notice error-notice" role="alert">{historyError}</div>}
           {history.length > 0 ? (
             <ul className="history-list">
               {history.map((item) => (
                 <li key={item.sessionId}>
-                  <div><strong>{item.title}</strong><span>{item.courseId || "No course"}</span></div>
+                  <div><strong>{item.title}</strong><span>{item.courseId || "未关联课程"}</span></div>
                   <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
                 </li>
               ))}
             </ul>
-          ) : <p className="history-empty">No saved classroom records loaded.</p>}
+          ) : <p className="history-empty">暂无已加载的课堂记录。</p>}
         </section>
       </main>
     </div>
@@ -403,7 +403,7 @@ export function App() {
 }
 
 function ApiStatus({ state }: { state: ApiState }) {
-  const label = state === "connected" ? "Connected" : state === "offline" ? "Offline" : "Checking";
+  const label = state === "connected" ? "已连接" : state === "offline" ? "未连接" : "检查中";
   return (
     <div className={`api-status ${state}`} aria-live="polite">
       {state === "offline" ? <WifiOff size={14} /> : <Wifi size={14} />}
@@ -413,17 +413,17 @@ function ApiStatus({ state }: { state: ApiState }) {
 }
 
 function sessionTitle(state: ReturnType<typeof useLiveTranscription>["recordingState"], count: number) {
-  if (state === "recording") return "Recording lecture";
-  if (state === "requesting") return "Opening microphone";
-  if (state === "stopping") return "Processing final audio";
-  return count > 0 ? "Recording complete" : "Ready to record";
+  if (state === "recording") return "正在录制课堂";
+  if (state === "requesting") return "正在打开麦克风";
+  if (state === "stopping") return "正在处理最后一段音频";
+  return count > 0 ? "录音完成" : "准备开始录音";
 }
 
 function sessionStatus(state: ReturnType<typeof useLiveTranscription>["recordingState"], count: number) {
-  if (state === "recording") return "Listening for English speech";
-  if (state === "requesting") return "Waiting for microphone permission";
-  if (state === "stopping") return "Waiting for the final audio chunk";
-  return count > 0 ? "Transcript is ready for review" : "Microphone is inactive";
+  if (state === "recording") return "正在监听英文讲话";
+  if (state === "requesting") return "等待麦克风权限";
+  if (state === "stopping") return "等待最后一段音频完成识别";
+  return count > 0 ? "字幕已生成，可以复核" : "麦克风未启动";
 }
 
 function formatTimestamp(milliseconds: number): string {

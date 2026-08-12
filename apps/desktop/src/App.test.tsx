@@ -76,9 +76,9 @@ describe("LectureAI live transcription", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("Connected")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start recording" })).toBeEnabled();
-    expect(screen.getByRole("heading", { name: "Live transcript" })).toBeInTheDocument();
+    expect(await screen.findByText("已连接")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始录音" })).toBeEnabled();
+    expect(screen.getByRole("heading", { name: "实时字幕" })).toBeInTheDocument();
   });
 
   it("disables recording and explains when the local API is offline", async () => {
@@ -86,9 +86,9 @@ describe("LectureAI live transcription", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("The local API is offline. Start the backend before recording."))
+    expect(await screen.findByText("本地服务未连接，请先启动后端服务。"))
       .toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start recording" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "开始录音" })).toBeDisabled();
   });
 
   it("records an audio chunk and renders the returned transcript", async () => {
@@ -98,8 +98,8 @@ describe("LectureAI live transcription", () => {
       .mockResolvedValueOnce(transcriptionResponse(0, "Distributed systems coordinate nodes."));
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Start recording" }));
-    expect(await screen.findByRole("button", { name: "Stop recording" })).toBeEnabled();
+    fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
+    expect(await screen.findByRole("button", { name: "停止录音" })).toBeEnabled();
 
     audio.worklet.port.onmessage?.({
       data: new Float32Array(64_000),
@@ -114,10 +114,10 @@ describe("LectureAI live transcription", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(healthResponse());
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Start recording" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
 
-    expect(await screen.findByText(/Microphone access was denied/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start recording" })).toBeEnabled();
+    expect(await screen.findByText(/麦克风权限被拒绝/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始录音" })).toBeEnabled();
   });
 
   it("flushes partial audio on stop and releases the microphone", async () => {
@@ -127,15 +127,15 @@ describe("LectureAI live transcription", () => {
       .mockResolvedValueOnce(transcriptionResponse(0, "Final partial sentence."));
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Start recording" }));
-    await screen.findByRole("button", { name: "Stop recording" });
+    fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
+    await screen.findByRole("button", { name: "停止录音" });
     audio.worklet.port.onmessage?.({
       data: new Float32Array(1_600),
     } as MessageEvent<Float32Array>);
-    fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
+    fireEvent.click(screen.getByRole("button", { name: "停止录音" }));
 
     expect(await screen.findByText("Final partial sentence.")).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Start recording" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "开始录音" })).toBeEnabled();
     expect(audio.track.stop).toHaveBeenCalledOnce();
   });
 
@@ -170,14 +170,14 @@ describe("LectureAI live transcription", () => {
       );
     render(<App />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Start recording" }));
-    await screen.findByRole("button", { name: "Stop recording" });
+    fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
+    await screen.findByRole("button", { name: "停止录音" });
     audio.worklet.port.onmessage?.({
       data: new Float32Array(128_000),
     } as MessageEvent<Float32Array>);
 
     expect(await screen.findByText("First successful segment.")).toBeInTheDocument();
-    expect(await screen.findByText("Audio transcription failed.")).toBeInTheDocument();
+    expect(await screen.findByText("音频识别失败，请稍后重试。")).toBeInTheDocument();
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(5));
   });
 
@@ -194,14 +194,14 @@ describe("LectureAI live transcription", () => {
       )
       .mockResolvedValueOnce(new Response(JSON.stringify({ sessionId: "test-session", saved: true }), { status: 200 }));
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: "Start recording" }));
-    await screen.findByRole("button", { name: "Stop recording" });
+    fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
+    await screen.findByRole("button", { name: "停止录音" });
     audio.worklet.port.onmessage?.({ data: new Float32Array(64_000) } as MessageEvent<Float32Array>);
     expect(await screen.findByText("数据包在移动。")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
-    expect(await screen.findByRole("button", { name: "Save record" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Save record" }));
-    expect(await screen.findByRole("button", { name: "Saved" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "停止录音" }));
+    expect(await screen.findByRole("button", { name: "保存记录" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "保存记录" }));
+    expect(await screen.findByRole("button", { name: "已保存" })).toBeInTheDocument();
     expect(globalThis.fetch).toHaveBeenLastCalledWith(
       "http://127.0.0.1:8000/api/v1/records",
       expect.objectContaining({ method: "POST" }),

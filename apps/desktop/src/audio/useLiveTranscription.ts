@@ -137,16 +137,19 @@ export function useLiveTranscription(): LiveTranscription {
 
 function microphoneErrorMessage(reason: unknown): string {
   if (reason instanceof DOMException && reason.name === "NotAllowedError") {
-    return "Microphone access was denied. Allow microphone access in system settings and try again.";
+    return "麦克风权限被拒绝，请在系统设置中允许麦克风访问后重试。";
   }
   if (reason instanceof DOMException && reason.name === "NotFoundError") {
-    return "No microphone was found. Connect an input device and try again.";
+    return "未找到麦克风，请连接输入设备后重试。";
   }
-  return "The microphone could not start. Check your audio settings and try again.";
+  return "麦克风启动失败，请检查音频设置后重试。";
 }
 
 function errorMessage(reason: unknown): string {
-  return reason instanceof Error ? reason.message : "Audio transcription failed.";
+  if (reason instanceof TranscriptionApiError) {
+    return "音频识别失败，请稍后重试。";
+  }
+  return reason instanceof Error ? reason.message : "音频识别失败。";
 }
 
 function isRetryableTranscriptionError(reason: unknown): boolean {
