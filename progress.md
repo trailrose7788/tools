@@ -62,3 +62,5 @@
 - Verification passed: backend 33 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build. PDF visual rendering remains pending because reportlab and Poppler are unavailable in this environment.
 - Phase 9 partial: added an explicit opt-in OpenAI-compatible AIService adapter and provider factory while preserving the default offline Mock AI Service.
 - Verification passed: backend 36 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
+- Phase 9 observability increment: added request correlation IDs and redacted structured HTTP request logs.
+- Verification passed: backend 37 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.

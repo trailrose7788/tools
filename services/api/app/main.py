@@ -10,6 +10,7 @@ from app.adapters.http.records import router as records_router
 from app.adapters.http.sessions import router as sessions_router
 from app.adapters.http.transcription import router as transcription_router
 from app.config import get_settings
+from app.observability import request_logging_middleware
 
 settings = get_settings()
 
@@ -24,6 +25,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+app.middleware("http")(request_logging_middleware)
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(transcription_router, prefix="/api/v1")
 app.include_router(records_router, prefix="/api/v1")

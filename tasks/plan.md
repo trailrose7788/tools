@@ -112,7 +112,7 @@
 
 - [x] Add explicit OpenAI-compatible LLM adapter behind the existing AIService port.
 - [x] Add provider timeout, configuration, and redaction tests.
-- [ ] Add API/desktop observability and structured error states.
+- [x] Add API request IDs, structured request logs, and redacted telemetry tests.
 - [ ] Add packaging, permissions, performance, and privacy checks.
 
 The real embedding provider and release hardening remain in this phase; the default application path continues to use Mock adapters.
