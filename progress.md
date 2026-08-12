@@ -64,3 +64,5 @@
 - Verification passed: backend 36 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
 - Phase 9 observability increment: added request correlation IDs and redacted structured HTTP request logs.
 - Verification passed: backend 37 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.
+- Phase 9 complete: added opt-in OpenAI-compatible embeddings, provider configuration examples, desktop history/export workflow, and release privacy/performance checklist.
+- Verification passed: backend 40 tests and Ruff; frontend 21 tests, TypeScript, and Vite production build.

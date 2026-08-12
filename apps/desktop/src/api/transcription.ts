@@ -108,17 +108,26 @@ export async function saveClassroomRecord(
   sessionId: string,
   title: string,
   segments: SaveRecordSegment[],
+  courseId?: string,
 ): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/records`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sessionId, title, segments }),
+    body: JSON.stringify({ sessionId, title, segments, courseId }),
   });
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
     const error = parseApiError(payload);
     throw new Error(error?.message ?? "Classroom record could not be saved.");
   }
+}
+
+export async function exportClassroomRecord(sessionId: string, format: "markdown" | "pdf"): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}/records/${encodeURIComponent(sessionId)}/export?format=${format}`);
+  if (!response.ok) {
+    throw new Error("Classroom export could not be downloaded.");
+  }
+  return response.blob();
 }
 
 function parseApiError(value: unknown): { code: string; message: string } | null {

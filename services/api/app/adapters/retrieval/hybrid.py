@@ -13,18 +13,20 @@ class HybridRetriever:
     def search(self, course_id: str, query: str, limit: int = 5) -> list[KnowledgeChunk]:
         list_chunks = getattr(self._keyword_repository, "list_chunks", None)
         if list_chunks is not None:
-            self._vector_store.upsert(
-                [
+            records = []
+            for chunk in list_chunks(course_id):
+                vector = self._embedder.embed(chunk.content)
+                records.append(
                     VectorRecord(
                         chunk_id=chunk.chunk_id,
                         course_id=course_id,
                         document_title=chunk.title,
                         content=chunk.content,
-                        vector=self._embedder.embed(chunk.content),
+                        vector=vector,
+                        embedding_dimension=len(vector),
                     )
-                    for chunk in list_chunks(course_id)
-                ]
-            )
+                )
+            self._vector_store.upsert(records)
         keyword_results = self._keyword_repository.search(course_id, query, limit)
         vector_results = self._vector_store.query(course_id, self._embedder.embed(query), limit)
         results = list(keyword_results)

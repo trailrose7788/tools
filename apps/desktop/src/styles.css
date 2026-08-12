@@ -397,6 +397,87 @@ button:disabled {
   cursor: pointer;
 }
 
+.export-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.export-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  color: #356b59;
+  background: #f4faf7;
+  border: 1px solid #c8ddd4;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.export-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.history-pane {
+  margin: 18px clamp(20px, 4vw, 52px) 38px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #dfe5e2;
+}
+
+.history-tools {
+  display: flex;
+  margin: 14px 0;
+}
+
+.history-tools input {
+  width: min(100%, 360px);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d6dfdb;
+  border-radius: 4px;
+  background: #fbfcfc;
+}
+
+.history-list {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid #e5eae8;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5eae8;
+}
+
+.history-list li div {
+  display: grid;
+  gap: 3px;
+}
+
+.history-list li span,
+.history-list li time,
+.history-empty {
+  color: #71807c;
+  font-size: 12px;
+}
+
+.history-empty {
+  margin: 12px 0 0;
+}
+
 .bilingual-copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -545,6 +626,17 @@ button:disabled {
 
   .inline-fields {
     flex-direction: column;
+  }
+
+  .history-pane {
+    margin-right: 20px;
+    margin-left: 20px;
+  }
+
+  .history-list li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
   }
 }
 

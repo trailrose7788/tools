@@ -23,6 +23,15 @@ export interface AssistantAnswer {
   sources: AssistantSource[];
 }
 
+export interface ClassroomSession {
+  sessionId: string;
+  courseId: string | null;
+  title: string;
+  createdAt: string;
+  endedAt: string | null;
+  status: "active" | "ended";
+}
+
 export async function generateStudyMaterials(
   sessionId: string,
   transcript: string,
@@ -47,6 +56,16 @@ export async function addCourseDocument(
 export async function askAssistant(question: string, courseId?: string): Promise<AssistantAnswer> {
   const response = await postJson("/assistant/ask", { question, courseId });
   return response as AssistantAnswer;
+}
+
+export async function listClassroomSessions(query?: string): Promise<ClassroomSession[]> {
+  const suffix = query ? `?query=${encodeURIComponent(query)}` : "";
+  const response = await fetch(`${API_BASE_URL}/sessions${suffix}`);
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !isRecord(payload) || !Array.isArray(payload.items)) {
+    throw new Error("Classroom history could not be loaded.");
+  }
+  return payload.items as ClassroomSession[];
 }
 
 async function postJson(path: string, body: unknown): Promise<unknown> {

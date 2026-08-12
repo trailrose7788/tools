@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app.adapters.ai.mock_embeddings import MockEmbedder
-from app.adapters.ai.provider import build_ai_service
+from app.adapters.ai.provider import build_ai_service, build_embedder
 from app.adapters.persistence.ai_notes import SqliteStudyMaterialRepository
 from app.adapters.persistence.knowledge import SqliteKnowledgeRepository
 from app.adapters.retrieval.hybrid import HybridRetriever
@@ -45,7 +44,7 @@ def get_study_material_repository(
 
 
 def get_retriever(repository: SqliteKnowledgeRepository = Depends(get_knowledge_repository)) -> HybridRetriever:
-    return HybridRetriever(repository, MockEmbedder(), InMemoryVectorStore())
+    return HybridRetriever(repository, build_embedder(get_settings()), InMemoryVectorStore())
 
 
 @router.post("/materials")

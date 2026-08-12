@@ -105,7 +105,7 @@
   - Verify: export adapter, API, file-content, and desktop workflow tests.
   - Files: export ports/adapters, history API, desktop actions.
 
-- [ ] V9-T1: Harden external provider adapters and release workflow
+- [x] V9-T1: Harden external provider adapters and release workflow
   - Acceptance: external AI remains opt-in, bounded, redacted, and replaceable by Mock adapters.
   - Verify: provider contract, timeout, configuration, and release checks.
   - Files: AI adapters, settings, observability, packaging docs.

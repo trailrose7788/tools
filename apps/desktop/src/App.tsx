@@ -5,6 +5,8 @@ import {
   LoaderCircle,
   Mic,
   Radio,
+  Download,
+  History,
   Save,
   Sparkles,
   Square,
@@ -19,10 +21,12 @@ import {
   askAssistant,
   createCourse,
   generateStudyMaterials,
+  listClassroomSessions,
+  type ClassroomSession,
   type AssistantAnswer,
   type StudyMaterials,
 } from "./api/assistant";
-import { saveClassroomRecord } from "./api/transcription";
+import { exportClassroomRecord, saveClassroomRecord } from "./api/transcription";
 import { useLiveTranscription } from "./audio/useLiveTranscription";
 
 type ApiState = "checking" | "connected" | "offline";
@@ -41,6 +45,10 @@ export function App() {
   const [recordTitle, setRecordTitle] = useState("Untitled class");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [exportBusy, setExportBusy] = useState<"markdown" | "pdf" | null>(null);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [history, setHistory] = useState<ClassroomSession[]>([]);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [materials, setMaterials] = useState<StudyMaterials | null>(null);
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [assistantError, setAssistantError] = useState<string | null>(null);
@@ -81,11 +89,40 @@ export function App() {
           english: segment.text,
           chinese: segment.translation ?? null,
         })),
+        courseId,
       );
       setSaveState("saved");
     } catch (reason) {
       setSaveState("idle");
       setSaveError(reason instanceof Error ? reason.message : "Classroom record could not be saved.");
+    }
+  }
+
+  async function downloadExport(format: "markdown" | "pdf") {
+    if (!sessionId) return;
+    setExportBusy(format);
+    setSaveError(null);
+    try {
+      const blob = await exportClassroomRecord(sessionId, format);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lecture-${sessionId}.${format === "markdown" ? "md" : "pdf"}`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (reason) {
+      setSaveError(reason instanceof Error ? reason.message : "Classroom export could not be downloaded.");
+    } finally {
+      setExportBusy(null);
+    }
+  }
+
+  async function loadHistory() {
+    setHistoryError(null);
+    try {
+      setHistory(await listClassroomSessions(historyQuery));
+    } catch (reason) {
+      setHistoryError(reason instanceof Error ? reason.message : "Classroom history could not be loaded.");
     }
   }
 
@@ -152,6 +189,10 @@ export function App() {
           <a className="nav-item active" href="#transcript">
             <FileAudio size={17} />
             Live transcript
+          </a>
+          <a className="nav-item" href="#history">
+            <History size={17} />
+            Classroom history
           </a>
         </nav>
 
@@ -244,6 +285,18 @@ export function App() {
                 <Save size={16} />
                 {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved" : "Save record"}
               </button>
+              {saveState === "saved" && (
+                <div className="export-actions" aria-label="Export classroom record">
+                  <button type="button" title="Download Markdown" onClick={() => downloadExport("markdown")} disabled={exportBusy !== null}>
+                    <Download size={15} />
+                    {exportBusy === "markdown" ? "Preparing" : "Markdown"}
+                  </button>
+                  <button type="button" title="Download PDF" onClick={() => downloadExport("pdf")} disabled={exportBusy !== null}>
+                    <Download size={15} />
+                    {exportBusy === "pdf" ? "Preparing" : "PDF"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
           {saveError && <div className="notice error-notice" role="alert">{saveError}</div>}
@@ -316,6 +369,33 @@ export function App() {
               {answer && <div className="answer-box"><p>{answer.answer}</p><small>Sources: {answer.sources.map((source) => source.documentTitle).join(", ") || "None"}</small></div>}
             </div>
           </div>
+        </section>
+
+        <section id="history" className="history-pane" aria-labelledby="history-title">
+          <div className="pane-header">
+            <div>
+              <span className="section-label">Saved locally</span>
+              <h2 id="history-title">Classroom history</h2>
+            </div>
+            <button className="secondary-command" type="button" onClick={loadHistory}>
+              <History size={15} />
+              Load history
+            </button>
+          </div>
+          <div className="history-tools">
+            <input aria-label="Search classroom history" value={historyQuery} onChange={(event) => setHistoryQuery(event.target.value)} placeholder="Search title or course" />
+          </div>
+          {historyError && <div className="notice error-notice" role="alert">{historyError}</div>}
+          {history.length > 0 ? (
+            <ul className="history-list">
+              {history.map((item) => (
+                <li key={item.sessionId}>
+                  <div><strong>{item.title}</strong><span>{item.courseId || "No course"}</span></div>
+                  <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="history-empty">No saved classroom records loaded.</p>}
         </section>
       </main>
     </div>
