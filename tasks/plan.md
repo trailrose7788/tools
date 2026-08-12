@@ -1,12 +1,17 @@
 # LectureAI Delivery Plan
 
-## Phase 1: Foundation (current)
+## Phase 1: Foundation (complete)
 
 - [x] Define product scope, assumptions, boundaries, and success criteria.
 - [x] Choose modular-monolith + Clean Architecture boundaries.
 - [x] Create repository, manifests, environment templates, and documentation.
 - [x] Create frontend and backend health-check skeletons.
-- [ ] Confirm Phase 1 open questions with the product owner.
+
+## Decision gates before Phase 2
+
+- Confirm target operating systems and MVP distribution priority.
+- Confirm local-only versus opt-in cloud transcription behavior.
+- Confirm retention/deletion policy and production OpenAI-compatible endpoint.
 
 ## Phase 2: Contracts and persistence
 
