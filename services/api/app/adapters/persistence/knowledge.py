@@ -100,7 +100,7 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
         return document
 
     def search(self, course_id: str, query: str, limit: int = 5) -> list[KnowledgeChunk]:
-        terms = [term for term in query.replace('?', ' ').replace('"', ' ').split() if term]
+        terms = [term for term in query.replace("?", " ").replace('"', " ").split() if term]
         safe_query = " OR ".join(terms) or query
         with self._connect() as connection:
             try:

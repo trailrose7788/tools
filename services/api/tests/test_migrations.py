@@ -11,9 +11,7 @@ def test_migrations_are_idempotent_and_record_schema_version(tmp_path) -> None:
 
     connection = sqlite3.connect(tmp_path / "lectureai.db")
     version = connection.execute("SELECT version FROM schema_migrations").fetchone()
-    tables = connection.execute(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'classroom_sessions'"
-    ).fetchone()
+    tables = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'classroom_sessions'").fetchone()
 
     assert version == (1,)
     assert tables == ("classroom_sessions",)

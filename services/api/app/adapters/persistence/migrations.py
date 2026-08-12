@@ -13,10 +13,7 @@ class SqliteMigrationRunner:
                 "CREATE TABLE IF NOT EXISTS schema_migrations ("
                 "version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
             )
-            applied = {
-                row[0]
-                for row in connection.execute("SELECT version FROM schema_migrations")
-            }
+            applied = {row[0] for row in connection.execute("SELECT version FROM schema_migrations")}
             if 1 not in applied:
                 connection.executescript(
                     """
@@ -46,9 +43,6 @@ class SqliteMigrationRunner:
                     INSERT INTO schema_migrations(version) VALUES (1);
                     """
                 )
-                columns = {
-                    row[1]
-                    for row in connection.execute("PRAGMA table_info(classroom_sessions)")
-                }
+                columns = {row[1] for row in connection.execute("PRAGMA table_info(classroom_sessions)")}
                 if "ended_at" not in columns:
                     connection.execute("ALTER TABLE classroom_sessions ADD COLUMN ended_at TEXT")

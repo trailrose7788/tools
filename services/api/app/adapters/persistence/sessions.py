@@ -37,17 +37,13 @@ class SqliteSessionRepository(SessionRepository):
                 (ended_at.isoformat(), session_id),
             )
             row = connection.execute(
-                "SELECT session_id, course_id, title, created_at, ended_at "
-                "FROM classroom_sessions WHERE session_id = ?",
+                "SELECT session_id, course_id, title, created_at, ended_at FROM classroom_sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
         return self._map(row) if row else None
 
     def list(self, query: str | None = None, limit: int = 50) -> list[ClassroomSession]:
-        statement = (
-            "SELECT session_id, course_id, title, created_at, ended_at "
-            "FROM classroom_sessions"
-        )
+        statement = "SELECT session_id, course_id, title, created_at, ended_at FROM classroom_sessions"
         parameters: list[object] = []
         if query:
             statement += " WHERE title LIKE ? OR course_id LIKE ?"
