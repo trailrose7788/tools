@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from threading import Lock
 
@@ -31,16 +32,29 @@ class FasterWhisperTranscriber:
             str(audio_path),
             language="en",
             task="transcribe",
-            beam_size=1,
-            vad_filter=True,
+            beam_size=5,
+            vad_filter=False,
+            condition_on_previous_text=False,
+            temperature=0,
         )
-        return [
-            TranscriptSegment(
+        results: list[TranscriptSegment] = []
+        previous_text = ""
+        for segment in segments:
+            text = segment.text.strip()
+            no_speech = getattr(segment, "no_speech_prob", 0.0)
+            if not text or no_speech >= 0.9:
+                continue
+            if text.lower().strip(" .,!?") == "you" and no_speech >= 0.45:
+                continue
+            normalized_text = re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+            if normalized_text and normalized_text == previous_text:
+                continue
+            previous_text = normalized_text
+            results.append(TranscriptSegment(
                 start_ms=round(segment.start * 1000),
                 end_ms=round(segment.end * 1000),
-                text=segment.text,
+                text=text,
                 language="en",
                 confidence=getattr(segment, "avg_logprob", None),
-            )
-            for segment in segments
-        ]
+            ))
+        return results

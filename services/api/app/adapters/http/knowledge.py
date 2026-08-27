@@ -85,6 +85,8 @@ async def upload_document(
             detail={"code": "UNSUPPORTED_DOCUMENT", "message": "Document signature does not match its extension."},
         )
     parsed = parser.parse(filename, file.content_type or "", payload)
+    # Uploads are self-contained for desktop/offline use; create a placeholder course when needed.
+    repository.create_course(Course(course_id, course_id))
     document_id = sha256(f"{course_id}:{sha256(payload).hexdigest()}".encode()).hexdigest()[:32]
     repository.add_parsed_document(
         KnowledgeDocument(document_id, course_id, title, ""),

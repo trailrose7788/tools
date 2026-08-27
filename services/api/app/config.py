@@ -10,9 +10,10 @@ class Settings(BaseSettings):
     default_language: str = "zh-CN"
     database_url: str = "sqlite:///./data/lectureai.db"
     chroma_path: str = "./data/chroma"
-    whisper_model: str = "tiny.en"
+    whisper_model: str = "base.en"
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
+    translation_model_path: str = "../../../tools/translation-models/translate-en_zh-1_9"
     audio_max_chunk_bytes: int = 2 * 1024 * 1024
     openai_api_key: str | None = None
     openai_base_url: str = "https://api.openai.com/v1"

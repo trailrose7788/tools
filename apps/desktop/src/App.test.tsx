@@ -102,7 +102,7 @@ describe("LectureAI live transcription", () => {
     expect(await screen.findByRole("button", { name: "停止录音" })).toBeEnabled();
 
     audio.worklet.port.onmessage?.({
-      data: new Float32Array(64_000),
+      data: new Float32Array(96_000).fill(0.02),
     } as MessageEvent<Float32Array>);
 
     expect(await screen.findByText("Distributed systems coordinate nodes.")).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("LectureAI live transcription", () => {
     fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
     await screen.findByRole("button", { name: "停止录音" });
     audio.worklet.port.onmessage?.({
-      data: new Float32Array(1_600),
+      data: new Float32Array(1_600).fill(0.02),
     } as MessageEvent<Float32Array>);
     fireEvent.click(screen.getByRole("button", { name: "停止录音" }));
 
@@ -173,7 +173,7 @@ describe("LectureAI live transcription", () => {
     fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
     await screen.findByRole("button", { name: "停止录音" });
     audio.worklet.port.onmessage?.({
-      data: new Float32Array(128_000),
+      data: new Float32Array(192_000).fill(0.02),
     } as MessageEvent<Float32Array>);
 
     expect(await screen.findByText("First successful segment.")).toBeInTheDocument();
@@ -196,7 +196,7 @@ describe("LectureAI live transcription", () => {
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "开始录音" }));
     await screen.findByRole("button", { name: "停止录音" });
-    audio.worklet.port.onmessage?.({ data: new Float32Array(64_000) } as MessageEvent<Float32Array>);
+    audio.worklet.port.onmessage?.({ data: new Float32Array(96_000).fill(0.02) } as MessageEvent<Float32Array>);
     expect(await screen.findByText("数据包在移动。")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "停止录音" }));
     expect(await screen.findByRole("button", { name: "保存记录" })).toBeInTheDocument();

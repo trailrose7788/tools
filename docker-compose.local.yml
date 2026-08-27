@@ -1,0 +1,18 @@
+services:
+  api:
+    build: ./services/api
+    env_file: ./services/api/.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - lectureai-data:/app/data
+    restart: unless-stopped
+  desktop:
+    build: ./apps/desktop
+    ports:
+      - "127.0.0.1:1420:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  lectureai-data:

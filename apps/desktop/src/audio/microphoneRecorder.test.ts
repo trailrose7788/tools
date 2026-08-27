@@ -115,4 +115,21 @@ describe("MicrophoneRecorder", () => {
       { sequence: 2, startMs: 2, size: 60 },
     ]);
   });
+
+  it("does not upload silent chunks when silence suppression is enabled", async () => {
+    const environment = createAudioEnvironment();
+    const chunks: number[] = [];
+    const recorder = new MicrophoneRecorder({
+      chunkDurationMs: 1,
+      suppressSilence: true,
+      onChunk: (chunk) => chunks.push(chunk.sequence),
+    });
+
+    await recorder.start();
+    environment.worklet.port.onmessage?.({ data: new Float32Array(16) } as MessageEvent<Float32Array>);
+    environment.worklet.port.onmessage?.({ data: new Float32Array(16).fill(0.02) } as MessageEvent<Float32Array>);
+    await recorder.stop();
+
+    expect(chunks).toEqual([1]);
+  });
 });

@@ -22,13 +22,19 @@ export interface LiveTranscription {
   startRecording: () => Promise<void>;
   stopRecording: () => Promise<void>;
   sessionId: string | null;
+  elapsedMs: number;
+  hasAudioInput: boolean;
+  audioLevel: number;
 }
 
-export function useLiveTranscription(): LiveTranscription {
+export function useLiveTranscription(deviceId?: string): LiveTranscription {
   const [recordingState, setRecordingState] = useState<RecordingState>("idle");
   const [segments, setSegments] = useState<LiveTranscriptSegment[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [hasAudioInput, setHasAudioInput] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
   const phaseRef = useRef<RecordingState>("idle");
   const recorderRef = useRef<MicrophoneRecorder | null>(null);
   const queueRef = useRef<TranscriptionQueue | null>(null);
@@ -58,11 +64,20 @@ export function useLiveTranscription(): LiveTranscription {
     updateState("requesting");
     setError(null);
     setSegments([]);
-    const sessionId = crypto.randomUUID();
+    setElapsedMs(0);
+    setHasAudioInput(false);
+    setAudioLevel(0);
+    if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === "undefined") {
+      setError("当前浏览器不支持麦克风录音，请使用最新版 Chrome 或桌面应用。");
+      updateState("idle");
+      return;
+    }
+    const sessionId = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `session-${Date.now()}`;
     setSessionId(sessionId);
 
     const queue = new TranscriptionQueue(
       async (chunk) => {
+        setHasAudioInput(true);
         const response = await transcribeAudioChunk({ ...chunk, sessionId });
         if (
           response.sessionId !== sessionId ||
@@ -73,14 +88,26 @@ export function useLiveTranscription(): LiveTranscription {
         if (!mountedRef.current) {
           return;
         }
-        setSegments((current) => [
-          ...current,
-          ...response.segments.map((segment, segmentIndex) => ({
+        if (response.segments.length === 0) {
+          setError("已收到音频，但未检测到清晰英文。请靠近麦克风并连续说完整句子。");
+          return;
+        }
+        setError(null);
+        setSegments((current) => {
+          const incoming = response.segments.map((segment, segmentIndex) => ({
             ...segment,
             chunkSequence: response.chunkSequence,
             segmentIndex,
-          })),
-        ]);
+          }));
+          const merged = [...current, ...incoming];
+          const unique = new Map(merged.map((segment) => [`${segment.chunkSequence}:${segment.segmentIndex}`, segment]));
+          const ordered = [...unique.values()].sort(
+            (left, right) => left.startMs - right.startMs || left.chunkSequence - right.chunkSequence,
+          );
+          return ordered.filter((segment, index) => (
+            index === 0 || normalizeTranscriptText(segment.text) !== normalizeTranscriptText(ordered[index - 1].text)
+          ));
+        });
       },
       (_chunk, reason) => {
         if (mountedRef.current) {
@@ -92,6 +119,10 @@ export function useLiveTranscription(): LiveTranscription {
       isRetryableTranscriptionError,
     );
     const recorder = new MicrophoneRecorder({
+      chunkDurationMs: 6_000,
+      deviceId,
+      onLevel: setAudioLevel,
+      suppressSilence: true,
       onChunk: (chunk) => queue.enqueue(chunk),
     });
     queueRef.current = queue;
@@ -100,6 +131,9 @@ export function useLiveTranscription(): LiveTranscription {
     try {
       await recorder.start();
       updateState("recording");
+      const startedAt = performance.now();
+      const timer = window.setInterval(() => setElapsedMs(performance.now() - startedAt), 250);
+      recorder.setOnStop(() => window.clearInterval(timer));
     } catch (reason) {
       recorderRef.current = null;
       queueRef.current = null;
@@ -108,7 +142,7 @@ export function useLiveTranscription(): LiveTranscription {
       }
       updateState("idle");
     }
-  }, [updateState]);
+  }, [deviceId, updateState]);
 
   const stopRecording = useCallback(async () => {
     if (phaseRef.current !== "recording") {
@@ -128,11 +162,16 @@ export function useLiveTranscription(): LiveTranscription {
     } finally {
       recorderRef.current = null;
       queueRef.current = null;
+      setAudioLevel(0);
       updateState("idle");
     }
   }, [updateState]);
 
-  return { error, recordingState, segments, startRecording, stopRecording, sessionId };
+  return { error, recordingState, segments, startRecording, stopRecording, sessionId, elapsedMs, hasAudioInput, audioLevel };
+}
+
+function normalizeTranscriptText(text: string): string {
+  return text.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function microphoneErrorMessage(reason: unknown): string {

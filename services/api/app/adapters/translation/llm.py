@@ -1,67 +1,73 @@
 import json
-import re
+from pathlib import Path
+from threading import Lock
 from urllib.request import Request, urlopen
 
 from app.config import Settings
 
 
-class LocalDevelopmentTranslator:
-    _TERM_TRANSLATIONS = {
-        "computer network": "计算机网络",
-        "neural network": "神经网络",
-        "machine learning": "机器学习",
-        "deep learning": "深度学习",
-        "packet routing": "数据包路由",
-        "routing": "路由",
-        "next hop": "下一跳",
-        "packet": "数据包",
-        "network": "网络",
-        "algorithm": "算法",
-        "data structure": "数据结构",
-        "database": "数据库",
-        "operating system": "操作系统",
-        "process": "进程",
-        "memory": "内存",
-        "cache": "缓存",
-        "server": "服务器",
-        "client": "客户端",
-        "request": "请求",
-        "response": "响应",
-        "function": "函数",
-        "variable": "变量",
-        "class": "类",
-        "component": "组件",
-        "system": "系统",
-        "method": "方法",
-        "model": "模型",
-        "training": "训练",
-        "inference": "推理",
-        "embedding": "向量表示",
-        "vector": "向量",
-        "document": "文档",
-        "course": "课程",
-    }
+class LocalOfflineTranslator:
+    """Lazy English-to-Chinese translator backed by an Argos CTranslate2 model."""
+
+    def __init__(self, model_path: str | Path) -> None:
+        self._model_path = Path(model_path).expanduser().resolve()
+        self._translator = None
+        self._tokenizer = None
+        self._load_lock = Lock()
+        self._translate_lock = Lock()
+
+    def _load(self):
+        if self._translator is None or self._tokenizer is None:
+            with self._load_lock:
+                if self._translator is None or self._tokenizer is None:
+                    import ctranslate2
+                    import sentencepiece as spm
+
+                    model_dir = self._model_path / "model"
+                    tokenizer_path = self._model_path / "sentencepiece.model"
+                    if not model_dir.is_dir() or not tokenizer_path.is_file():
+                        raise RuntimeError(f"Offline translation model is incomplete: {self._model_path}")
+
+                    tokenizer = spm.SentencePieceProcessor()
+                    # SentencePiece cannot open non-ASCII paths reliably on Windows.
+                    tokenizer.LoadFromSerializedProto(tokenizer_path.read_bytes())
+                    self._translator = ctranslate2.Translator(
+                        str(model_dir),
+                        device="cpu",
+                        compute_type="int8",
+                    )
+                    self._tokenizer = tokenizer
+        return self._translator, self._tokenizer
 
     def translate(self, text: str, source_language: str, target_language: str) -> str:
-        if target_language.lower() not in {"zh", "zh-cn"}:
+        if target_language.lower() not in {"zh", "zh-cn", "zh-hans"}:
             return text
-        translated = text.strip()
-        for source, target in sorted(self._TERM_TRANSLATIONS.items(), key=lambda item: -len(item[0])):
-            translated = re.sub(rf"\b{re.escape(source)}\b", target, translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bthe\b", "该", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\buses\b", "使用", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bto choose\b", "来选择", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bchooses\b", "选择", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bmove\b", "移动", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bis\b", "是", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bare\b", "是", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\band\b", "和", translated, flags=re.IGNORECASE)
-        translated = re.sub(r"\bthe next hop\b", "下一跳", translated, flags=re.IGNORECASE)
+        if source_language.lower() not in {"en", "eng", "english"}:
+            raise ValueError(f"Unsupported source language: {source_language}")
+
+        translator, tokenizer = self._load()
+        source_tokens = tokenizer.encode(text.strip(), out_type=str)
+        if not source_tokens:
+            return ""
+
+        with self._translate_lock:
+            batch = translator.translate_batch(
+                [source_tokens],
+                beam_size=4,
+                replace_unknowns=True,
+            )
+        if not batch or not batch[0].hypotheses:
+            raise RuntimeError("Offline translation returned no result")
+
+        translated = tokenizer.decode_pieces(batch[0].hypotheses[0])
+        translated = translated.replace("▁", " ").replace("_", " ").strip()
+        if not translated:
+            raise RuntimeError("Offline translation returned an empty result")
         return translated
 
 
 class OpenAICompatibleTranslator:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings) -> None:
         if not settings.openai_api_key:
             raise ValueError("OpenAI API key is not configured")
         self._settings = settings
@@ -71,10 +77,7 @@ class OpenAICompatibleTranslator:
             {
                 "model": self._settings.openai_model,
                 "messages": [
-                    {
-                        "role": "system",
-                        "content": ("Translate the user's classroom sentence into Simplified Chinese. Return only the translation."),
-                    },
+                    {"role": "system", "content": "Translate into Simplified Chinese. Return only the translation."},
                     {"role": "user", "content": text},
                 ],
                 "temperature": 0,
@@ -87,8 +90,6 @@ class OpenAICompatibleTranslator:
                 "Authorization": f"Bearer {self._settings.openai_api_key}",
                 "Content-Type": "application/json",
             },
-            method="POST",
         )
         with urlopen(request, timeout=self._settings.translation_timeout_seconds) as response:
-            payload = json.load(response)
-        return payload["choices"][0]["message"]["content"].strip()
+            return json.load(response)["choices"][0]["message"]["content"].strip()

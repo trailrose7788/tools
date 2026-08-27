@@ -1,4 +1,7 @@
-from app.adapters.translation.llm import LocalDevelopmentTranslator
+import sys
+import types
+
+from app.adapters.translation.llm import LocalOfflineTranslator
 from app.application.translate_segments import translate_segments
 from app.domain.transcription import TranscriptSegment
 
@@ -22,14 +25,44 @@ def test_translate_segments_preserves_order_and_timestamps() -> None:
     assert [segment.translation for segment in result] == ["翻译: Hello.", "翻译: World."]
 
 
-def test_local_translator_returns_chinese_for_common_classroom_terms() -> None:
-    translation = LocalDevelopmentTranslator().translate(
-        "The computer network uses packet routing to choose the next hop.",
-        "en",
-        "zh",
-    )
+def test_local_translator_loads_once_and_returns_neural_translation(monkeypatch, tmp_path) -> None:
+    class FakeTokenizer:
+        instances = 0
 
-    assert "计算机网络" in translation
-    assert "数据包路由" in translation
-    assert "下一跳" in translation
-    assert "中文翻译待配置" not in translation
+        def __init__(self):
+            self.__class__.instances += 1
+
+        def LoadFromSerializedProto(self, payload):
+            assert payload == b"tokenizer"
+
+        def encode(self, text, out_type):
+            assert out_type is str
+            return ["▁Hello", "▁everyone"]
+
+        def decode_pieces(self, tokens):
+            assert tokens == ["▁大家", "好"]
+            return "▁大家好"
+
+    class FakeEngine:
+        instances = 0
+
+        def __init__(self, model_path, **kwargs):
+            self.__class__.instances += 1
+            assert model_path == str(tmp_path / "model")
+            assert kwargs == {"device": "cpu", "compute_type": "int8"}
+
+        def translate_batch(self, batches, **kwargs):
+            assert batches == [["▁Hello", "▁everyone"]]
+            assert kwargs == {"beam_size": 4, "replace_unknowns": True}
+            return [types.SimpleNamespace(hypotheses=[["▁大家", "好"]])]
+
+    (tmp_path / "model").mkdir()
+    (tmp_path / "sentencepiece.model").write_bytes(b"tokenizer")
+    monkeypatch.setitem(sys.modules, "sentencepiece", types.SimpleNamespace(SentencePieceProcessor=FakeTokenizer))
+    monkeypatch.setitem(sys.modules, "ctranslate2", types.SimpleNamespace(Translator=FakeEngine))
+    translator = LocalOfflineTranslator(tmp_path)
+
+    assert translator.translate("Hello everyone", "en", "zh") == "大家好"
+    assert translator.translate("Hello everyone", "en", "zh") == "大家好"
+    assert FakeTokenizer.instances == 1
+    assert FakeEngine.instances == 1

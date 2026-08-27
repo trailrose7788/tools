@@ -19,7 +19,12 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._path, uri=self._uri)
+        connection = sqlite3.connect(self._path, uri=self._uri, timeout=30)
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("PRAGMA busy_timeout=30000")
+        if not self._uri:
+            connection.execute("PRAGMA journal_mode=WAL")
+        return connection
 
     def _initialize(self) -> None:
         with self._connect() as connection:
@@ -158,8 +163,12 @@ class SqliteKnowledgeRepository(KnowledgeRepository):
                 "VALUES (?, ?, ?, ?, datetime('now'))",
                 (message_id, course_id, question, answer),
             )
+            valid_chunk_ids = [row[0] for row in connection.execute(
+                f"SELECT chunk_id FROM knowledge_chunks WHERE chunk_id IN ({','.join('?' for _ in chunk_ids)})",
+                chunk_ids,
+            ).fetchall()] if chunk_ids else []
             connection.executemany(
                 "INSERT INTO qa_citations(message_id, chunk_id) VALUES (?, ?)",
-                [(message_id, chunk_id) for chunk_id in chunk_ids],
+                [(message_id, chunk_id) for chunk_id in valid_chunk_ids],
             )
         return message_id

@@ -18,5 +18,7 @@ output/
 *.sqlite3
 recordings/
 exports/
+!services/api/app/adapters/exports/
+!services/api/app/adapters/exports/*.py
 target/
 apps/desktop/src-tauri/gen/

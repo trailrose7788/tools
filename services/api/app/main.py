@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,15 +11,24 @@ from app.adapters.http.knowledge import router as knowledge_router
 from app.adapters.http.records import router as records_router
 from app.adapters.http.sessions import router as sessions_router
 from app.adapters.http.transcription import router as transcription_router
+from app.adapters.persistence.migrations import SqliteMigrationRunner
 from app.config import get_settings
 from app.observability import request_logging_middleware
 
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    SqliteMigrationRunner(settings.database_url).run()
+    yield
+
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.api_version,
     description="Local-first API for live lecture assistance.",
+    lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -25,6 +36,18 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["x-content-type-options"] = "nosniff"
+    response.headers["x-frame-options"] = "DENY"
+    response.headers["referrer-policy"] = "no-referrer"
+    response.headers["cache-control"] = "no-store"
+    return response
+
+
 app.middleware("http")(request_logging_middleware)
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(transcription_router, prefix="/api/v1")

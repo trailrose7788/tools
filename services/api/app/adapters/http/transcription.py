@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.transcription.faster_whisper import FasterWhisperTranscriber
-from app.adapters.translation.llm import LocalDevelopmentTranslator, OpenAICompatibleTranslator
+from app.adapters.translation.llm import LocalOfflineTranslator, OpenAICompatibleTranslator
 from app.application.transcribe_audio import TranscriptionCommand, transcribe_audio
 from app.application.translate_segments import translate_segments
 from app.config import Settings, get_settings
@@ -53,7 +53,11 @@ def get_transcriber() -> Transcriber:
 @lru_cache
 def _default_translator() -> Translator:
     settings = get_settings()
-    return OpenAICompatibleTranslator(settings) if settings.openai_api_key else LocalDevelopmentTranslator()
+    return (
+        OpenAICompatibleTranslator(settings)
+        if settings.openai_api_key
+        else LocalOfflineTranslator(settings.translation_model_path)
+    )
 
 
 def get_translator() -> Translator:

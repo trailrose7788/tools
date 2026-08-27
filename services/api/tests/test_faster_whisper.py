@@ -45,10 +45,35 @@ def test_faster_whisper_loads_once_and_transcribes_english(monkeypatch, tmp_path
     assert FakeWhisperModel.calls[0][1] == {
         "language": "en",
         "task": "transcribe",
-        "beam_size": 1,
-        "vad_filter": True,
+        "beam_size": 5,
+        "vad_filter": False,
+        "condition_on_previous_text": False,
+        "temperature": 0,
     }
     assert first == second
     assert first[0].start_ms == 250
     assert first[0].end_ms == 1500
-    assert first[0].text == " Hello world "
+    assert first[0].text == "Hello world"
+
+
+def test_faster_whisper_removes_consecutive_duplicate_hallucinations(monkeypatch, tmp_path: Path) -> None:
+    class RepeatingWhisperModel(FakeWhisperModel):
+        def transcribe(self, audio_path, **kwargs):
+            segments = [
+                types.SimpleNamespace(start=0.0, end=0.8, text=" All right.", avg_logprob=-0.2, no_speech_prob=0.1),
+                types.SimpleNamespace(start=0.9, end=1.7, text="All right!", avg_logprob=-0.3, no_speech_prob=0.1),
+                types.SimpleNamespace(start=1.8, end=3.0, text="A new sentence.", avg_logprob=-0.2, no_speech_prob=0.1),
+            ]
+            return iter(segments), types.SimpleNamespace(language="en")
+
+    monkeypatch.setitem(
+        sys.modules,
+        "faster_whisper",
+        types.SimpleNamespace(WhisperModel=RepeatingWhisperModel),
+    )
+    audio_path = tmp_path / "chunk.wav"
+    audio_path.touch()
+
+    result = FasterWhisperTranscriber(Settings()).transcribe(audio_path)
+
+    assert [segment.text for segment in result] == ["All right.", "A new sentence."]

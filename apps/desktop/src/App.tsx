@@ -40,8 +40,10 @@ const recordingLabels = {
 
 export function App() {
   const [apiState, setApiState] = useState<ApiState>("checking");
-  const { error, recordingState, segments, startRecording, stopRecording, sessionId } =
-    useLiveTranscription();
+  const [microphones, setMicrophones] = useState<MediaDeviceInfo[]>([]);
+  const [selectedMicrophone, setSelectedMicrophone] = useState("");
+  const { error, recordingState, segments, startRecording, stopRecording, sessionId, elapsedMs, hasAudioInput, audioLevel } =
+    useLiveTranscription(selectedMicrophone || undefined);
   const [recordTitle, setRecordTitle] = useState("未命名课程");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -65,8 +67,38 @@ export function App() {
       .then(() => setApiState("connected"))
       .catch(() => setApiState("offline"));
 
-    return () => controller.abort();
+    const timer = window.setInterval(() => {
+      getHealth().then(() => setApiState("connected")).catch(() => setApiState("offline"));
+    }, 15_000);
+
+    return () => { controller.abort(); window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshMicrophones = async () => {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      try {
+        const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+          (device) => device.kind === "audioinput",
+        );
+        if (cancelled) return;
+        setMicrophones(devices);
+        setSelectedMicrophone((current) =>
+          current && devices.some((device) => device.deviceId === current) ? current : "",
+        );
+      } catch {
+        // Device enumeration can be unavailable until microphone permission is granted.
+      }
+    };
+
+    void refreshMicrophones();
+    navigator.mediaDevices?.addEventListener?.("devicechange", refreshMicrophones);
+    return () => {
+      cancelled = true;
+      navigator.mediaDevices?.removeEventListener?.("devicechange", refreshMicrophones);
+    };
+  }, [recordingState]);
 
   const transcriptDuration = useMemo(
     () => Math.max(0, ...segments.map((segment) => segment.endMs)),
@@ -181,7 +213,7 @@ export function App() {
           </div>
           <div>
             <strong>LectureAI</strong>
-            <span>版本 0.3</span>
+            <span>LOCAL STUDIO</span>
           </div>
         </div>
 
@@ -206,8 +238,8 @@ export function App() {
       <main className="workspace">
         <header className="topbar">
           <div>
-            <span className="eyebrow">课堂工作台</span>
-            <h1>实时语音识别</h1>
+            <span className="eyebrow">Lecture workspace</span>
+            <h1>实时翻译工作台</h1>
           </div>
           <ApiStatus state={apiState} />
         </header>
@@ -220,11 +252,44 @@ export function App() {
             <div>
               <span className="section-label">{recordingLabels[recordingState]}</span>
               <h2 id="recorder-title">{sessionTitle(recordingState, segments.length)}</h2>
-              <p>{sessionStatus(recordingState, segments.length)}</p>
+              <p>{recordingState === "recording" ? `${sessionStatus(recordingState, segments.length)} · ${formatTimestamp(elapsedMs)}${hasAudioInput ? " · 已收到音频" : " · 等待音频输入"}` : sessionStatus(recordingState, segments.length)}</p>
             </div>
           </div>
 
           <div className="recording-actions">
+            <div className="input-device-control">
+              <label htmlFor="microphone-device">
+                <Mic size={14} />
+                输入设备
+              </label>
+              <select
+                id="microphone-device"
+                value={selectedMicrophone}
+                onChange={(event) => setSelectedMicrophone(event.target.value)}
+                disabled={recordingState !== "idle"}
+              >
+                <option value="">系统默认麦克风</option>
+                {microphones.map((microphone, index) => (
+                  <option key={microphone.deviceId} value={microphone.deviceId}>
+                    {microphone.label || `麦克风 ${index + 1}`}
+                  </option>
+                ))}
+              </select>
+              <div className="audio-level-row">
+                <span>输入电平</span>
+                <div
+                  className="audio-level-meter"
+                  role="meter"
+                  aria-label="麦克风输入电平"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(audioLevel * 100)}
+                >
+                  <i style={{ width: `${Math.round(audioLevel * 100)}%` }} />
+                </div>
+                <strong>{Math.round(audioLevel * 100)}%</strong>
+              </div>
+            </div>
             {recordingState === "recording" ? (
               <button className="stop-command" type="button" onClick={stopRecording}>
                 <Square size={16} fill="currentColor" />

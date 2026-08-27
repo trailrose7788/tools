@@ -10,11 +10,19 @@ from app.domain.ai import KnowledgePoint, StudyMaterials
 class SqliteStudyMaterialRepository:
     def __init__(self, database_url: str):
         self._path = database_url.removeprefix("sqlite:///")
+        self._uri = self._path == ":memory:"
+        if self._uri:
+            self._path = "file:lectureai-notes?mode=memory&cache=shared"
+            self._anchor = sqlite3.connect(self._path, uri=True)
         Path(self._path).parent.mkdir(parents=True, exist_ok=True)
         SqliteKnowledgeRepository(database_url)
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self._path)
+        connection = sqlite3.connect(self._path, uri=self._uri, timeout=30)
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("PRAGMA busy_timeout=30000")
+        return connection
 
     def save(self, session_id: str, materials: StudyMaterials) -> StudyMaterials:
         note_id = f"note-{session_id}"

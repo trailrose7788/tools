@@ -34,6 +34,7 @@ export class TranscriptionApiError extends Error {
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
+const REQUEST_TIMEOUT_MS = 30_000;
 
 export async function transcribeAudioChunk(
   request: TranscriptionRequest,
@@ -44,10 +45,14 @@ export async function transcribeAudioChunk(
   form.set("chunkStartMs", String(request.startMs));
   form.set("audio", request.audio, `chunk-${request.sequence}.wav`);
 
-  const response = await fetch(`${API_BASE_URL}/transcriptions`, {
-    method: "POST",
-    body: form,
-  });
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/transcriptions`, { method: "POST", body: form, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timeout);
+  }
   const payload: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
