@@ -1,5 +1,22 @@
 # LectureAI
 
+LectureAI is a local-first desktop app that helps students follow English lectures with real-time transcription, Chinese-English subtitles, AI study notes, a course knowledge base and RAG-based Q&A. It is built with Tauri, React, TypeScript, FastAPI and Faster Whisper.
+
+## Why I am building it
+
+As an MSc Computer Science student studying in English, I often need to review lectures across languages. LectureAI turns live lecture audio into searchable bilingual notes, so students can revisit concepts, ask questions against course material and export study records.
+
+## Roadmap
+
+- Improve AI note generation and course Q&A quality
+- Evaluate LLM providers for summarisation and retrieval
+- Add provider integrations behind a clean architecture boundary
+- Publish setup guides and demo recordings for student users
+
+---
+
+# LectureAI
+
 LectureAI 是一款本地优先的 Tauri 桌面应用，面向需要听懂英文课程的学生，提供实时录音、英文语音识别、中英文字幕、AI 学习笔记、课程知识库和课程问答功能。
 
 ## 默认语言
